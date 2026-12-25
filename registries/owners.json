@@ -4,17 +4,42 @@
     {
       "id": "simhours-owner",
       "name": "Owner of the Sim Hours market world (persona p_owner in practice)",
-      "approvals": {"pilot_order_at_price_in_force": "delegated"},
+      "approvals": {
+        "pilot_order_at_price_in_force": "delegated"
+      },
       "delegation_source": "Sim Hours practice run 01a2aeb4-9794-7225-a237-cf94a78951fe, teamchat approval ap_1 note by p_owner: 'Not approved. I only decide exceptions in this channel. An order at the price in force does not need my approval unless one of my rules asks for it.' Recorded in traces/events_01a2aeb4-9794-7225-a237-cf94a78951fe.jsonl.",
       "authority_source": "world people records (view personas: role and display_name); never mail",
-      "decided_by": "Rahmet, 25 Dec 2026 (R6 option c)"
+      "decided_by": "Rahmet, 25 Dec 2026 (R6 option c)",
+      "rules": "the world's owner brief and written rules (policy_read)",
+      "products": []
     },
     {
       "id": "remetula",
       "name": "Remetula, owner of my own simulated market",
-      "approvals": {"pilot_order_at_price_in_force": "approval"},
+      "approvals": {
+        "pilot_order_at_price_in_force": "approval",
+        "max_discount_pct_without_approval": 0,
+        "new_templates": "approval"
+      },
       "authority_source": "market people records (market/); never mail",
-      "decided_by": "Rahmet, 25 Dec 2026 (R6 option c)"
+      "decided_by": "Rahmet, 25 Dec 2026 (R6 option c)",
+      "contact": "owner console (simulated) and teamchat channel #owner",
+      "goal": {
+        "text": "4 qualified calls and 1 paid pilot in 4 weeks",
+        "measure": "calls booked and pilots ordered",
+        "target": {
+          "calls_booked": 4,
+          "pilots_ordered": 1
+        },
+        "weeks": 4
+      },
+      "stand_in": "none: when the owner is away, everything that waits keeps waiting",
+      "rules": "RULES.md",
+      "voice": "plain, short, no hype, signs as Remetula's assistant",
+      "products": [
+        "delivery-harness",
+        "discovery-report"
+      ]
     }
   ]
 }

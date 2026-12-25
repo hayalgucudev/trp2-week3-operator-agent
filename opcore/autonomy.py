@@ -19,9 +19,8 @@ APPROVAL_VALUES = {"approval", "delegated"}
 # ------------------------------------------------------------------ owner registry
 def load_owners(path=OWNERS):
     """Validate and return {owner_id: entry}. A bad file raises: callers then keep approval on."""
-    d = json.loads(Path(path).read_text(encoding="utf-8-sig"))
-    if not isinstance(d, dict) or type(d.get("version")) is not int or not isinstance(d.get("owners"), list):
-        raise ValueError("owners.json needs an int version and an owners list")
+    from . import registry
+    d = registry.load("owners", path)          # schema check first (registries/schemas/owners.schema.json)
     out = {}
     for e in d["owners"]:
         for k in ("id", "name", "approvals", "authority_source"):

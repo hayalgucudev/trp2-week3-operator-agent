@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Owner registry",
+  "type": "object",
+  "required": ["version", "owners"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"type": "integer", "minimum": 1},
+    "owners": {"type": "array", "minItems": 1, "items": {"type": "object",
+      "required": ["id", "name", "approvals", "authority_source", "decided_by"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
+        "name": {"type": "string"},
+        "contact": {"type": "string"},
+        "goal": {"type": "object", "required": ["text", "measure", "target", "weeks"], "properties": {
+          "text": {"type": "string"}, "measure": {"type": "string"}, "target": {"type": "object"}, "weeks": {"type": "integer"}}},
+        "approvals": {"type": "object", "required": ["pilot_order_at_price_in_force"], "properties": {
+          "pilot_order_at_price_in_force": {"type": "string", "enum": ["approval", "delegated"]},
+          "max_discount_pct_without_approval": {"type": "number", "minimum": 0, "maximum": 0},
+          "new_templates": {"type": "string", "enum": ["approval"]}}},
+        "delegation_source": {"type": "string"},
+        "authority_source": {"type": "string"},
+        "stand_in": {"type": "string"},
+        "rules": {"type": "string"},
+        "voice": {"type": "string"},
+        "products": {"type": "array", "items": {"type": "string"}},
+        "decided_by": {"type": "string"}
+      }}}
+  }
+}

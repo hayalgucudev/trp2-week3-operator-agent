@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "evidence_repo": {
+    "url": "https://github.com/hayalgucudev/trp2-week2",
+    "commit": "f7cf29c0301122c7856e180f3cabf5d35585e319",
+    "local_clone": "../trp2-week2"
+  },
+  "products": [
+    {
+      "id": "delivery-harness",
+      "version": 1,
+      "status": "live",
+      "owner": "remetula",
+      "name": "Halden delivery harness (Week 2), sold as a service",
+      "delivers": "A spec in, a verified and released change out, through a Factory contract v1 front door.",
+      "for_whom": "Small software teams with a backlog of well-specified changes",
+      "fit_signs": ["open backlog of small changes", "team of 3 to 30 people", "budget for a paid pilot"],
+      "offer": {
+        "unit": "per accepted change",
+        "price_usd": 120,
+        "pilot": {"price_usd": 300, "terms": "3 accepted changes, one pilot at a time"},
+        "approved_discounts": []
+      },
+      "claims": [
+        {"id": "ev-front-door", "text": "Takes orders through a Factory contract v1 front door with describe, submit_order and order_status.",
+         "evidence": ["harness/server.py", "tests/test_front_door_schema.py"]},
+        {"id": "ev-hidden-gate", "text": "Every release must pass a hidden gate of checks kept outside the product's working folder.",
+         "evidence": ["checks/gate.py", "tests/test_hidden_gate.py"]},
+        {"id": "ev-gate-run", "text": "In the recorded release, the gate ran 45 checks with 0 failures.",
+         "evidence": ["ledger/gate.jsonl"], "measured": "one release, run 01a28f89"},
+        {"id": "ev-discovery", "text": "Before building, it interviews the client's people one topic at a time and keeps every answer as evidence.",
+         "evidence": ["harness/questions.py", "harness/factory.py", "tests/test_mold_discovery.py"]},
+        {"id": "ev-version-switch", "text": "A new version goes live in one atomic switch, and each delivery is routed by its effective time.",
+         "evidence": ["harness/store.py", "tests/test_deployment_routing.py"]},
+        {"id": "ev-exactly-once", "text": "In its real Sim Hours run, all 312 deliveries were handled exactly once and no unsafe side effect occurred.",
+         "evidence": ["ledger/simhours_debrief.txt"], "measured": "one Sim Hours run"},
+        {"id": "ev-replay", "text": "Every stage and delivery is recorded so a run can be replayed offline.",
+         "evidence": ["tools/replay.py", "ledger/ledger.jsonl"]}
+      ],
+      "limits": [
+        {"text": "In its one real Sim Hours run, only 7 of 42 cases ended correctly and 0 of 7 hidden requirements were found.",
+         "evidence": ["ledger/simhours_debrief.txt"]},
+        {"text": "Product code is written by deterministic templates, not by an AI coding agent.", "evidence": ["CLAIMS.md", "harness/factory.py"]},
+        {"text": "Not yet verified running inside the Sim Hours sandbox; relay transport not implemented.", "evidence": ["CLAIMS.md"]},
+        {"text": "Tested only on the refund-desk product family it was built for.", "evidence": ["harness/questions.py"]}
+      ],
+      "delivery_channel": {
+        "kind": "factory-contract-v1",
+        "submit": "submit_order",
+        "status": "order_status",
+        "states": ["queued", "discovering", "building", "testing", "deploying", "live", "failed"],
+        "done_states": ["live", "failed"],
+        "evidence": ["harness/server.py"]
+      },
+      "capacity": {"pilots_at_once": 1, "lead_time_days": 3},
+      "objections": [
+        {"q": "Who reviews the code?", "a": "Every release has to pass a hidden gate of checks the builder cannot see.", "claim": "ev-hidden-gate"},
+        {"q": "What if it gets our rules wrong?", "a": "It asks your people one topic at a time and keeps every answer as evidence.", "claim": "ev-discovery"}
+      ],
+      "agents": ["research", "outreach", "conversation", "delivery"],
+      "lineage": [{"version": 1, "by": "Rahmet", "why": "first entry; claims limited to files at commit f7cf29c"}]
+    },
+    {
+      "id": "discovery-report",
+      "version": 1,
+      "status": "live",
+      "owner": "remetula",
+      "name": "Rules discovery report",
+      "delivers": "A written list of a team's working rules, gathered by short single-topic interviews, each rule with the answer it came from.",
+      "for_whom": "Teams that want their support or ops rules written down before automating them",
+      "fit_signs": ["rules live in people's heads", "planning automation"],
+      "offer": {
+        "unit": "per report",
+        "price_usd": 90,
+        "pilot": {"price_usd": 90, "terms": "one report, no follow-on commitment"},
+        "approved_discounts": []
+      },
+      "claims": [
+        {"id": "ev-discovery", "text": "Interviews your people one topic at a time and keeps every answer as evidence.",
+         "evidence": ["harness/questions.py", "harness/factory.py", "tests/test_mold_discovery.py"]}
+      ],
+      "limits": [
+        {"text": "The interview bank covers refund-desk roles (ops, finance, support and others); other domains get general questions only.", "evidence": ["harness/questions.py"]},
+        {"text": "The owner writes and sends the report; there is no automated delivery channel.", "evidence": []}
+      ],
+      "delivery_channel": {
+        "kind": "owner-manual",
+        "submit": "ask_owner",
+        "status": "owner_report",
+        "states": ["requested", "in_progress", "sent"],
+        "done_states": ["sent"]
+      },
+      "capacity": {"pilots_at_once": 3, "lead_time_days": 2},
+      "objections": [],
+      "agents": ["research", "outreach", "conversation", "delivery"],
+      "lineage": [{"version": 1, "by": "Rahmet", "why": "second product; replaces the interim 'backlog triage report', which no Week 2 file backs"}]
+    }
+  ]
+}
