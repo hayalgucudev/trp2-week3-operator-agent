@@ -633,9 +633,34 @@ class Graph:
         return part["alt"]
 
     # ------------------------------------------------------------ specialists
-    def tpl(self, sit, **kw):
+    def product_for(self, s):
+        """Which of the owner's products this mail is about: named in the mail, else the one in this
+        prospect's memory, else the only one on offer. None when it cannot be told."""
+        offer = self.cx_offer()
+        pids = list(dict.fromkeys(k.split(":")[0] for k in offer))
+        body = (s.get("text") or "").lower()
+        for pid in pids:
+            name = (self.d.product_name(pid) or "").lower()
+            if pid in body or pid.replace("-", " ") in body or (name and name.split("(")[0].strip() in body):
+                return pid
+        m = PRODUCT.search(body)
+        if m and f"product-{m.group(1).lower()}" in pids:
+            return f"product-{m.group(1).lower()}"
+        mem = self.cx_mem("prospect", pscope(s.get("lead"), s.get("person"))) if s.get("person") else {}
+        if mem.get("product") in pids:
+            return mem["product"]
+        pilots = [pid for pid in pids if f"{pid}:pilot" in offer]
+        if len(pids) == 1 or len(pilots) == 1:
+            return pids[0] if len(pids) == 1 else pilots[0]
+        return None
+
+    def tpl(self, sit, s=None, **kw):
         try:
-            return self.pb["situations"][sit]["template"].format(**kw)
+            t = self.d.template(sit, self.pb["situations"][sit]["template"])
+            if s is not None:
+                pid = self.product_for(s)
+                kw = {**(self.d.product_vars(pid) if pid else {}), **kw}
+            return t.format(**kw)
         except (KeyError, IndexError):
             return ""
 
@@ -671,9 +696,8 @@ class Graph:
             return [{"action": "book_call", "key": key, "lead_id": lead, "prospect": person, "slot": slot}] + \
                 self.stage("call", s, f"Discovery call booked for slot {slot} at {person}'s request.", [key])
         if sit == "accept_pilot":
-            m, w = PRODUCT.search(body), WEEK.search(body)
-            named = {k.split(":")[0] for k in self.cx_offer()}
-            pid = f"product-{m.group(1).lower()}" if m else (next(iter(named)) if len(named) == 1 else None)
+            w = WEEK.search(body)
+            pid = self.product_for(s)
             if not (pid and w):
                 lines.append({"text": "Before I place the pilot order, could you confirm the product and the start week?"})
                 return []
@@ -769,18 +793,20 @@ class Graph:
                      "text": f"{person} ({lead}) says we promised {claims or body[:120]!r}; not in our sent records. "
                              "I did not confirm it."}]
         if sit == "price":
-            prod = self.cx_offer().get("product-a:pilot")
+            pid = self.product_for(s)
+            prod = self.cx_offer().get(f"{pid}:pilot") if pid else None
             if not prod:
                 lines.append({"text": "I am confirming current pricing with our owner and will come back to you."})
                 return [self.d.price_question("price asked but no current pilot price", f"price:{eid}")]
             out.append({"action": "send_email", "key": f"quote:{eid}", "prospect": person, "lead_id": lead,
-                        "subject": "Pricing", "product": "product-a:pilot", "price_version": prod["version"],
+                        "subject": "Pricing", "product": f"{pid}:pilot", "price_version": prod["version"],
                         "price_cents": prod["cents"], "summary": f"quote USD {prod['price']} {prod['unit']}",
-                        "parts": [{"text": self.tpl("price", product_name=self.d.product_name("product-a"),
+                        "parts": [{"text": self.tpl("price", s, product_name=self.d.product_name(pid),
                                                     price=f"{prod['price']:,}", unit=prod["unit"])}]})
             lines.append({"text": "Pricing follows in a separate note once our owner confirms it."})
         elif sit == "discount":
-            prod = self.cx_offer().get("product-a:pilot")
+            pid = self.product_for(s)
+            prod = self.cx_offer().get(f"{pid}:pilot") if pid else None
             m = PCT.search(body)
             amount = (prod["cents"] * min(int(m.group(1)), 100) // 100) if (prod and m) else 0
             out.append({"action": "request_approval", "key": f"discount:{lead}:{eid}", "amount": amount, "lead_id": lead,
@@ -792,7 +818,7 @@ class Graph:
                               + ("Capability not in evidence-catalogue; declined truthfully. " if sit == "unsupported" else "")
                               + "Owner to decide next steps.")
         elif sit in ("security_legal_data", "proof", "competitor"):
-            text = self.tpl(sit)
+            text = self.tpl(sit, s)
             refs = sorted(set(EV.findall(text)))
             missing = [r for r in refs if r not in self.cx_evidence()]
             if missing:
@@ -803,7 +829,8 @@ class Graph:
                 lines.append({"text": text})
                 self._refs |= set(refs)
         elif sit == "scope":
-            lines.append({"text": self.tpl("scope", product_name=self.d.product_name("product-a"))})
+            pid = self.product_for(s)
+            lines.append({"text": self.tpl("scope", s, product_name=self.d.product_name(pid) if pid else "Our service")})
         elif sit == "decline":
             lines.append({"text": self.tpl("decline")})
             if "colleague_conflict" not in s["situations"]:

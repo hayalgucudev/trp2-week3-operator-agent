@@ -70,7 +70,7 @@ def test_rules_question_is_asked_of_owner_side_only():
 
 def test_my_market_owner_keeps_approval(monkeypatch):
     monkeypatch.setenv("OPERATOR_OWNER", "remetula")
-    c, d = mail(BUY)
+    c, d = mail("Ready to order the delivery harness pilot for week-2.")
     assert not ordered(c) and len(asked(c)) == 1
     assert any("keeps approval" in e for e in exceptions(d))
 

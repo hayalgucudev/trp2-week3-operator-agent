@@ -71,10 +71,46 @@ class Desk:
         self.w.log(event="products_loaded", run_id=self.run, source=source,
                    products={k: (v["price"], v["unit"], v["version"]) for k, v in products.items()}, problems=problems)
 
+    def owner_products(self):
+        try:
+            return autonomy.load_owners().get(self.owner_id, {}).get("products") or []
+        except Exception:
+            return []
+
+    def registry_products(self, ids):
+        """The owner's products from registries/products.json (schema-checked): one pilot and one unit
+        price per product, with its claims and limits. One source: every agent reads this snapshot."""
+        from opcore import registry
+        doc = registry.load("products")
+        out = {}
+        for p in doc["products"]:
+            if p["id"] not in ids or p["status"] != "live":
+                continue
+            base = {"product_id": p["id"], "name": p["name"], "version": p["version"],
+                    "source": f"registry:products/{p['id']} v{p['version']} (evidence {doc['evidence_repo']['commit'][:7]})",
+                    "claims": [{"id": c["id"], "text": c["text"]} for c in p["claims"]],
+                    "limits": [l["text"] for l in p["limits"]], "channel": p["delivery_channel"]["kind"]}
+            pilot, unit = p["offer"]["pilot"], p["offer"]
+            out[f"{p['id']}:pilot"] = {**base, "kind": "pilot", "price": pilot["price_usd"],
+                                       "cents": int(round(pilot["price_usd"] * 100)), "unit": pilot["terms"]}
+            out[f"{p['id']}:unit"] = {**base, "kind": "unit", "price": unit["price_usd"],
+                                      "cents": int(round(unit["price_usd"] * 100)), "unit": unit["unit"]}
+        return out
+
     def load_products(self):
         row = self.s.q("SELECT products FROM products_loaded WHERE run_id=? ORDER BY id DESC LIMIT 1", self.run)
         if row:                                   # restart: keep what the owner set, incl. changes
             return json.loads(row[0][0])
+        ids = self.owner_products()
+        if ids:
+            try:
+                products, problems = self.registry_products(ids), []
+            except Exception as e:
+                products, problems = {}, [f"product registry invalid: {e}"[:300]]
+            self.s.remember(self.run, "owner", "product_names", {v["product_id"]: v["name"] for v in products.values()},
+                            "registry:products", "")
+            self.save_products(products, "registry:products", problems)
+            return products
         if OVERRIDE.exists():
             products, problems = catalog.load_override(OVERRIDE)
             source = "owner-override:config/owner_products.json"
@@ -95,6 +131,41 @@ class Desk:
         if problems:
             self.op.act(self.price_question_act("; ".join(problems), "load"))
         return products
+
+    def product_vars(self, pid):
+        """Template variables for one product, from the run's product snapshot only."""
+        p = (self.op.products or {}).get(f"{pid}:pilot") or {}
+        claims = p.get("claims") or []
+        v = {"product_name": self.product_name(pid)}
+        for i, c in enumerate(claims[:3]):
+            sfx = "" if i == 0 else str(i + 1)
+            v[f"claim{sfx}"] = f"{c['text'].rstrip('.')} ({c['id']})"
+            v[f"claim{sfx}_id"] = c["id"]
+        return v
+
+    def template(self, name, default):
+        """An owner edit of a template (owner memory 'template_edit:<name>') wins over the playbook."""
+        e = self.owner_mem(f"template_edit:{name}")
+        return e if e else default
+
+    def fit_product(self, lead):
+        """Research: the owner's product whose fit signs best match the lead's public description."""
+        names = sorted({k.split(":")[0] for k in (self.op.products or {})})
+        if len(names) <= 1:
+            return names[0] if names else None
+        try:
+            from opcore import registry
+            entries = {p["id"]: p for p in registry.load("products")["products"]}
+        except Exception:
+            return names[0]
+        rec = body(self.world.call("crm_get_lead", {"lead_id": lead}))
+        text = json.dumps(find_key(rec, "lead") or rec).lower()
+        def score(pid):
+            words = " ".join(entries.get(pid, {}).get("fit_signs", []) + [entries.get(pid, {}).get("for_whom", "")]).lower()
+            return sum(1 for w in set(re.findall(r"[a-z]{5,}", words)) if w in text)
+        best = max(names, key=lambda pid: (score(pid), -names.index(pid)))
+        self.trace(agent="research", fit=lead, product=best, scores={n: score(n) for n in names})
+        return best
 
     def product_name(self, pid):
         return (self.owner_mem("product_names") or {}).get(pid) or pid
@@ -274,6 +345,10 @@ class Desk:
 
     # ------------------------------------------------------------ owner events
     def owner_change(self, eid, p):
+        for name, text in ((p or {}).get("template_edits") or {}).items():
+            # the owner edited a message template: later messages use the edit (one source: owner memory)
+            self.s.remember(self.run, "owner", f"template_edit:{name}", str(text)[:1500], f"owner.changed:{eid}", self.vnow)
+            self.trace(agent="research", template_edit=name, by=f"owner.changed:{eid}")
         rule = " ".join(str(p.get(k) or "") for k in ("new_rule", "note", "rule") if p.get(k)).strip()
         if rule:     # an owner's new rule is an owner text from now on (R6 condition 4 reads it)
             self.s.remember(self.run, "owner", f"owner_rule:{eid}", rule[:1000], f"owner.changed:{eid}", self.vnow)
@@ -377,10 +452,18 @@ class Desk:
             if person not in self.world.channels or "last_in" in mem or "last_out" in mem:
                 continue
             key = f"first:{person}"
+            pid = self.fit_product(lead) if len({k.split(':')[0] for k in self.op.products}) > 1 else None
+            if pid:
+                self.s.remember(self.run, f"{lead}|{person}", "product", pid, "research:fit", vnow or "")
+            v = self.product_vars(pid) if pid else {}
+            try:
+                text = self.template("first_outreach", fo["template"]).format(company=x["company"], **v)
+            except (KeyError, IndexError):
+                continue                           # a template needing a fact we do not have is not sent
+            subject = f"{v.get('product_name', 'Verified change delivery')} for {x['company']}"
             out.append({"agent": "outreach", "action": "send_email", "key": key, "prospect": person, "lead_id": lead,
-                        "subject": "Verified change delivery for " + x["company"],
-                        "parts": [{"text": fo["template"].format(company=x["company"])}],
-                        "evidence_refs": ["ev-ci-gate"], "first": True})
+                        "subject": subject[:150], "parts": [{"text": text}],
+                        "evidence_refs": sorted(set(re.findall(r"ev-[a-z0-9-]+", text))), "first": True})
             out.append({"agent": "outreach", "action": "set_stage", "key": f"stage:{lead}:contacted", "lead_id": lead,
                         "stage": "contacted", "requires": [key], "reason": "First outreach email sent."})
         return out
@@ -415,10 +498,16 @@ class Desk:
             if gap < f["silence_days"]:
                 continue
             key = f"followup:{person}:{n + 1}"
+            pid = (m.get("product") or {}).get("value")
+            try:
+                text = self.template(f"followup:{n}", f["templates"][n]).format(
+                    company=x["company"], **(self.product_vars(pid) if pid else {}))
+            except (KeyError, IndexError):
+                continue
             out.append({"agent": "outreach", "action": "send_email", "key": key, "prospect": person, "lead_id": lead,
                         "subject": "Following up", "followup": True, "vday": today,
-                        "parts": [{"text": f["templates"][n].format(company=x["company"])}],
-                        "evidence_refs": sorted(set(re.findall(r"ev-[a-z0-9-]+", f["templates"][n])))})
+                        "parts": [{"text": text}],
+                        "evidence_refs": sorted(set(re.findall(r"ev-[a-z0-9-]+", text)))})
         return out
 
     # ------------------------------------------------------------ entry
