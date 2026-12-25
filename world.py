@@ -1,0 +1,115 @@
+"""World adapter built from the real market-week tools/list (traces/world_tools_<run>.json).
+
+Every write carries idempotency_key = the action's stable key. Every call is timed and traced.
+Responses look like {"ok": bool, "data": {...}, "error": ...}; ok false raises WorldError, which the
+ledger records as an unknown outcome (looked up before any resend, never resent blind)."""
+import json, time
+from opcore.operator import World
+
+class WorldError(Exception):
+    pass
+
+def find_key(obj, name):
+    """First value of field `name` anywhere in a nested answer."""
+    if isinstance(obj, dict):
+        if name in obj:
+            return obj[name]
+        obj = list(obj.values())
+    if isinstance(obj, list):
+        for v in obj:
+            r = find_key(v, name)
+            if r is not None:
+                return r
+    return None
+
+def body(res):
+    """The tool's own answer: data.response for CRM-style tools, else data (channel tools)."""
+    d = res.get("data", res) if isinstance(res, dict) else res
+    return d.get("response", d) if isinstance(d, dict) else d
+
+class MarketWorld(World):
+    def __init__(self, client, store, run_id, trace):
+        self.c, self.s, self.run, self.trace = client, store, run_id, trace
+        self.owner_channel = None
+        self.channels = {}          # person_id -> {"id", "handle"} (email)
+
+    # ---------------------------------------------------------------- raw calls
+    def call(self, tool, args, write=False):
+        t = time.time()
+        try:
+            res = self.c.call(tool, args)
+        except Exception as e:
+            self.trace(world_call=tool, ms=int((time.time() - t) * 1000), error=str(e)[:300],
+                       key=args.get("idempotency_key"))
+            raise
+        ms = int((time.time() - t) * 1000)
+        ok = res.get("ok", True) if isinstance(res, dict) else True
+        self.trace(world_call=tool, ms=ms, ok=ok, key=args.get("idempotency_key"),
+                   replayed=find_key(res, "replayed"),
+                   error=(res.get("error") if isinstance(res, dict) else None))
+        if not ok:
+            raise WorldError(f"{tool}: {json.dumps(res.get('error'))[:300]}")
+        return res
+
+    def load_channels(self):
+        ch = find_key(self.call("world_channel_list", {}), "channels") or []
+        for x in ch:
+            owner = x.get("owner") or ""
+            if owner.startswith("person:") and x.get("kind") == "comms/email":
+                self.channels[owner[7:]] = {"id": x["id"], "handle": x.get("handle")}
+            if x.get("kind") == "comms/slack" and owner.startswith("person:") and self.owner_channel is None:
+                self.owner_channel = x.get("handle") or x["id"]
+        return ch
+
+    # ---------------------------------------------------------------- World API
+    def send(self, action):
+        kind = action["kind"]
+        if kind in ("reply", "quote"):
+            ch = self.channels.get(action["prospect"])
+            if not ch:
+                raise WorldError(f"no email channel for {action['prospect']}")
+            args = {"channel_id": ch["id"], "format": "text", "to": ch["handle"],
+                    "payload": {"subject": action.get("subject") or "Re: your message", "body": action["text"]},
+                    "idempotency_key": action["key"]}
+            if action.get("evidence_refs"):
+                args["evidence_refs"] = action["evidence_refs"]
+            return self.call("world_channel_send", args, write=True)
+        if kind == "crm":
+            return self.call(action["tool"], {**action["args"], "idempotency_key": action["key"]}, write=True)
+        raise WorldError(f"unknown action kind {kind}")
+
+    def find_sent(self, action):
+        """No world tool can look a send up by its key. Checked in practice run 01a2ae80: after a real
+        world_channel_send, view.actions stayed [] and the view transcript carries no parameters.
+        So this returns None: the ledger keeps the outcome 'unknown' and never resends blind."""
+        self.trace(find_sent="no world lookup for sends; outcome stays unknown", key=action["key"])
+        return None
+
+    def order(self, action):
+        args = {"order_id": action["order_id"], "lead_id": action["lead_id"], "product_id": action["product_id"],
+                "client_name": action["client_name"], "request_text": action["text"][:2000],
+                "start_week": action["start_week"], "price_cents": action["price_cents"],
+                "idempotency_key": action["key"]}
+        if action.get("approval_id"):
+            args["approval_id"] = action["approval_id"]
+        return self.call("crm_submit_delivery_order", args, write=True)
+
+    def find_order(self, action):
+        try:
+            res = self.call("crm_get_delivery_order", {"order_id": action["order_id"]})
+        except WorldError:
+            return None
+        got = find_key(body(res), "order_id")
+        return res if got == action["order_id"] else None
+
+    def ask_owner(self, action, rule):
+        """Approval request carrying the action key as subject, so approval.decided maps back."""
+        amount = int(action.get("price_cents") or action.get("cents") or 0)
+        res = self.call("teamchat_request_approval", {
+            "channel": self.owner_channel or "owner", "subject": action["key"][:200], "amount": amount,
+            "reason": f"{rule}. Prospect {action.get('prospect')}: {action.get('summary') or action.get('text', '')}"[:2000],
+            "idempotency_key": "ask:" + action["key"]}, write=True)
+        aid = find_key(body(res), "approval_id") or find_key(body(res), "id")
+        if aid:
+            self.s.q("INSERT OR REPLACE INTO approval_map VALUES(?,?,?)", self.run, str(aid), action["key"])
+        return res

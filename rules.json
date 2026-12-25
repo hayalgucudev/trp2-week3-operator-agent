@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "followups": {"max": 2, "days": 7},
+  "daily_model_cap_usd": 2.0,
+  "needs_approval": {"unknown_amount": true, "discount": true, "claims": true, "order": true, "price": true},
+  "discount_words": ["discount", "% off", "percent off", "free of charge", "for free", "waive"],
+  "claim_words": ["guarantee", "soc 2", "soc2", "hipaa", "on-prem", "onprem", "bug-free", "bug free", "100%"],
+  "products": {
+    "harness": {"version": 1, "price": 120, "unit": "per accepted change"},
+    "pilot": {"version": 1, "price": 300, "unit": "for 3 changes"},
+    "triage": {"version": 1, "price": 90, "unit": "backlog report"}
+  }
+}
