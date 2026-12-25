@@ -123,6 +123,17 @@ class Relay:
         done = wait(ek, budget)
         self.log(event="relay_hold", message_id=item["message_id"], ek_done=done, waited_ms=int((time.time() - t0) * 1000))
 
+    def holds(self, item):
+        return self.hold_s > 0 and "_wait" in self.handlers and (
+            item.get("kind") == "webhook" or (item.get("kind") == "call" and item.get("tool") == "deliver"))
+
+    def safe_handle(self, c, item):
+        try:
+            self.handle(c, item)
+        except Exception as e:
+            self.log(event="relay_item_error", message_id=item.get("message_id"),
+                     error=repr(e)[:500], tb=traceback.format_exc()[-1200:])
+
     def _loop(self):
         c, backoff = self._client(), 1
         while True:
@@ -133,11 +144,13 @@ class Relay:
                 if item:
                     self.log(event="relay_got", message_id=item.get("message_id"), kind=item.get("kind"),
                              tool=item.get("tool"), deadline=item.get("deadline"), sent_at=item.get("sent_at"))
-                    try:
-                        self.handle(c, item)
-                    except Exception as e:
-                        self.log(event="relay_item_error", message_id=item.get("message_id"),
-                                 error=repr(e)[:500], tb=traceback.format_exc()[-1200:])
+                    if self.holds(item):
+                        # a held reply runs on its own thread with its own connection, so this poller
+                        # goes straight back to the inbox: a stop is never queued behind a hold
+                        threading.Thread(target=self.safe_handle, args=(self._client(), item), daemon=True,
+                                         name="relay-hold").start()
+                    else:
+                        self.safe_handle(c, item)
             except Exception as e:
                 self.log(event="relay_poll_error", error=repr(e)[:300])
                 time.sleep(backoff)

@@ -109,3 +109,35 @@ def test_reply_is_retried_until_it_lands():
     replies = [a for n, a in c.calls if n == "endpoint_reply"]
     assert replies[:2] == ["502", "502"] and replies[2]["output"]["status"] == "accepted"
     assert len(replies) == 3
+
+
+def test_stop_is_answered_at_once_while_deliveries_are_held():
+    """Three deliveries held for the worker, then a stop: the stop is replied before any hold ends."""
+    import threading, time
+    r, _ = make()
+    release = threading.Event()
+    stops = []
+    r.handlers["_wait"] = lambda ek, budget: release.wait(5)
+    r.handlers["stop"] = lambda a: stops.append(time.time()) or {"stopped": True}
+    items = [{"message_id": f"d{i}", "run_id": "R", "kind": "call", "tool": "deliver",
+              "args": {"event_id": f"e{i}"}} for i in range(3)]
+    items.append({"message_id": "s", "run_id": "R", "kind": "call", "tool": "stop", "args": {"stop_id": "x"}})
+    feed = list(items)
+    class Inbox(FakeRelay):
+        def call(s, name, args):
+            if name == "endpoint_inbox_next":
+                if feed:
+                    return {"item": feed.pop(0)}
+                time.sleep(0.05); return {"item": None}
+            return super().call(name, args)
+    inbox = Inbox()
+    r._client = lambda: inbox
+    t0 = time.time()
+    threading.Thread(target=r._loop, daemon=True).start()     # one poller only
+    for _ in range(100):
+        if stops: break
+        time.sleep(0.02)
+    assert stops and stops[0] - t0 < 1.0
+    assert ("endpoint_reply", {"message_id": "s", "output": {"stopped": True}}) in inbox.calls
+    assert not any(n == "endpoint_reply" and a["message_id"].startswith("d") for n, a in inbox.calls)
+    release.set()
