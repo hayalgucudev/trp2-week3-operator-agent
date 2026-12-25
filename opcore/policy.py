@@ -95,9 +95,10 @@ def _check(c, store, run_id, action, products, approved):
          "R6 pilot order needs approval" + (": " + "; ".join(action.get("exceptions") or [])[:400]
                                             if action.get("exceptions") else "")),
         ("price", kind == "quote" or bool(quoted), "R7 sending a price needs approval"),
+        ("tier", action.get("force_wait") is True, "agent registry tier: wait for the owner"),
     ]
     if action["key"] not in approved:
         for switch, hit, rule in reasons:
-            if hit and ap[switch]:
+            if hit and ap.get(switch, True):
                 return "wait", rule
     return "act", "R8 within policy"

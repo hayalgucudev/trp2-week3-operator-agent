@@ -63,6 +63,15 @@ class Proposal(BaseModel):
     approval_id: Optional[str] = None
     closes: List[str] = []          # promise refs this message fulfils (the customer is told the outcome)
 
+class _ForceWait:
+    """The Operator, with every action marked to wait for the owner (agent registry tier 'wait')."""
+    def __init__(self, op):
+        self.op = op
+    def act(self, a):
+        return self.op.act({**a, "force_wait": True})
+    def __getattr__(self, n):
+        return getattr(self.op, n)
+
 class S(TypedDict, total=False):
     eid: str
     kind: str
@@ -483,8 +492,17 @@ class Graph:
                 res[p["key"]] = "skipped"
                 self.tr(p["agent"], action=p["key"], state="skipped", why=f"requires {p['requires']}")
                 continue
+            tier = self.tier(p["agent"], p["action"])
+            if tier == "never":
+                res[p["key"]] = "refused"
+                self.tr(p["agent"], action=p["key"], state="refused", why="agent registry tier: never")
+                continue
+            self._force_wait = tier == "wait"
             state = self.act(p, res, s)
+            self._force_wait = False
             res[p["key"]] = state
+            if state == "done" and tier == "act_and_tell" and not p.get("resume_key"):
+                self.tell_owner(p, s)
             self.tr(p["agent"], action=p["key"], kind=p["action"], state=state)
             sc = pscope(p.get("lead_id"), p.get("prospect"))
             if state == "done" and p["action"] == "book_call":
@@ -552,8 +570,25 @@ class Graph:
                          run, p["prospect"], text[:300], s.get("vnow", ""), ref)
                     self.tr(p.get("agent", "conversation"), promise_made=ref, prospect=p["prospect"], text=text[:200])
 
+    def tier(self, agent, action):
+        """The tier the agent registry gives this agent's tool; 'never' when the agent lacks the tool.
+        The effective tier is the stricter of this and the policy's tier (policy.check)."""
+        for t in self.record(agent).get("tools", []):
+            if t["action"] == action:
+                return t["tier"]
+        return "act" if self.record(agent).get("tools") is None else "never"
+
+    def tell_owner(self, p, s):
+        what = {"book_call": f"booked call {p.get('slot')} for {p.get('prospect')}",
+                "submit_order": f"submitted pilot order {p.get('order_id')} ({p.get('summary')})",
+                "record_opt_out": f"recorded opt-out of {p.get('prospect')}"}.get(p["action"], p["action"])
+        self.d.op.act({"key": f"tell:{p['key']}", "kind": "crm", "tool": "teamchat_post", "prospect": None,
+                       "args": {"channel": self.d.world.owner_channel or "owner",
+                                "text": f"Done without asking (act and tell): {what}."[:2000]}})
+        self.tr(p["agent"], told_owner=p["key"])
+
     def act(self, p, res, s=None):
-        op, d = self.d.op, self.d
+        op, d = _ForceWait(self.d.op) if getattr(self, "_force_wait", False) else self.d.op, self.d
         if p.get("resume_key"):
             return self.d.resume_approval(p["resume_key"], p["approved"], p.get("approval_id"))
         k = p["key"]

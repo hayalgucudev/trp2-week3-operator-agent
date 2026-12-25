@@ -29,6 +29,8 @@ class RunStore(Store):
         self.main = main
     def is_stopped(self, run_id):
         return self.main.is_stopped(run_id) or super().is_stopped(run_id)
+    def killed(self):
+        return self.main.killed()
 
 class Desk:
     def __init__(self, worker, run_id):
