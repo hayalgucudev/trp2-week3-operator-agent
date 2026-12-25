@@ -227,3 +227,21 @@ def test_guard_rejects_actions_an_agent_may_not_take():
         {"agent": "lead", "action": "send_email", "key": "y"},
         {"agent": "conversation", "action": "launch_rockets", "key": "z"}]})
     assert out["proposals"] == []
+
+def test_optout_said_in_discovery_blocks_first_outreach():
+    class W(World):
+        def call(s, tool, args):
+            if tool == "view":
+                s.calls.append((tool, args))
+                return {"ok": True, "data": {"personas": [
+                    {"id": "p2_ops", "role": "prospect-ops", "display_name": "Sana · VP Ops, Kestrel DevTools",
+                     "suggested_questions": ["Are you evaluating CI tools this quarter?"]}]}}
+            if tool == "ask_person":
+                s.calls.append((tool, args))
+                return {"ok": True, "data": {"persona_id": args["persona_id"],
+                        "reply": "Please opt me out of further outreach - we are not buying this quarter."}}
+            return super().call(tool, args)
+    c = W(leads=[{"lead_id": "p2", "company": "Kestrel DevTools"}]); w = FakeWorker(c)
+    agents.on_open(w, "R")
+    assert not sent(c)
+    assert [a["person_id"] for t, a in c.calls if t == "crm_record_opt_out"] == ["p2_ops"]

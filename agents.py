@@ -7,7 +7,7 @@ import json, re, time
 from pathlib import Path
 from opcore import catalog, config
 from opcore.store import Store
-from opcore.operator import Operator
+from opcore.operator import Operator, OPTOUT
 from world import MarketWorld, WorldError, find_key, body
 
 SCHEMA = """
@@ -147,6 +147,14 @@ class Desk:
                 self.trace(agent="research", asked=p["id"], question=q, answer=ans)
             except Exception as e:
                 self.trace(agent="research", asked=p["id"], failed=str(e)[:200])
+                continue
+            # an opt-out said in conversation counts on every channel (written rule R4): code check, no model
+            reply = (find_key(ans, "reply") or "") if isinstance(ans, dict) else str(ans)
+            if p.get("role") != "owner" and (OPTOUT.search(reply) or re.search(r"opt (?:me )?out", reply, re.I)):
+                self.s.q("INSERT OR IGNORE INTO optout VALUES(?,?)", p["id"], "ask_person")
+                self.trace(agent="research", optout_from_discovery=p["id"], said=reply[:200])
+                self.op.act({"key": f"optout:{p['id']}", "kind": "crm", "tool": "crm_record_opt_out", "prospect": None,
+                             "args": {"person_id": p["id"], "reason": f"Asked to opt out when asked: {reply[:300]}"}})
         self.s.remember(self.run, "owner", "discovery_done", True, "research", self.vnow)
 
     # ------------------------------------------------------------ reads used by specialists

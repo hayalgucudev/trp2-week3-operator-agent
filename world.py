@@ -5,6 +5,7 @@ Responses look like {"ok": bool, "data": {...}, "error": ...}; ok false raises W
 ledger records as an unknown outcome (looked up before any resend, never resent blind)."""
 import json, time
 from opcore.operator import World
+from opcore import ledger
 
 class WorldError(Exception):
     pass
@@ -82,8 +83,14 @@ class MarketWorld(World):
         """No world tool can look a send up by its key. Checked in practice run 01a2ae80: after a real
         world_channel_send, view.actions stayed [] and the view transcript carries no parameters.
         So this returns None: the ledger keeps the outcome 'unknown' and never resends blind."""
-        self.trace(find_sent="no world lookup for sends; outcome stays unknown", key=action["key"])
-        return None
+        if action.get("kind") == "crm":
+            # CRM writes are deduped by the world on idempotency_key (answers carry 'replayed'; seen in
+            # run 01a2aea2: a retried crm_record_opt_out answered replayed:false, so the first try never landed).
+            # Returning None lets the ledger resend with the same key, which the world applies at most once.
+            self.trace(find_sent="crm write: resend with same idempotency_key (world dedupes)", key=action["key"])
+            return None
+        self.trace(find_sent="no world lookup for mail; outcome stays unknown, not resent", key=action["key"])
+        return ledger.UNCHECKABLE
 
     def order(self, action):
         args = {"order_id": action["order_id"], "lead_id": action["lead_id"], "product_id": action["product_id"],

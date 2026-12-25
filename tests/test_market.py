@@ -143,3 +143,49 @@ def test_every_write_has_stable_key_and_stop_blocks():
     w.store.stop("R", "owner")
     agents.on_event(w, "R", "p3-airgap", "mail.received", "t", P3[2])
     assert all(t in ("view",) for t, _ in c.calls[n:])
+
+
+def test_unknown_mail_is_never_resent_but_unknown_crm_is_retried_with_same_key():
+    from opcore import ledger
+    import world as W
+    mw = W.MarketWorld.__new__(W.MarketWorld)
+    mw.trace = lambda **k: None
+    assert mw.find_sent({"kind": "reply", "key": "reply:x"}) is ledger.UNCHECKABLE
+    assert mw.find_sent({"kind": "crm", "key": "optout:x"}) is None
+
+
+def test_ledger_keeps_uncheckable_unknown():
+    from opcore import ledger
+    from opcore.store import Store
+    s = Store(":memory:")
+    sends = []
+    a = {"key": "reply:x", "kind": "reply", "prospect": "p1", "text": "hi"}
+    def boom(x): sends.append(x); raise OSError("net")
+    assert ledger.perform(s, "R", a, boom, lambda x: ledger.UNCHECKABLE) == "unknown"
+    assert ledger.perform(s, "R", a, lambda x: sends.append(x), lambda x: ledger.UNCHECKABLE) == "unknown"
+    assert len(sends) == 1
+
+
+def test_client_retries_once_on_stale_socket():
+    import http.client, worldclient
+    c = worldclient.Client("http://example.invalid/mcp", "t")
+    calls = []
+    class Conn:
+        def __init__(self, fail): self.fail = fail
+        def request(self, *a): calls.append(self.fail)
+        def getresponse(self):
+            if self.fail: raise http.client.RemoteDisconnected("closed")
+            class R:
+                status = 200
+                def read(s): return b'{"jsonrpc":"2.0","id":1,"result":{}}'
+                def getheader(s, k, d=None): return {"Content-Type": "application/json"}.get(k, d)
+            return R()
+        def close(self): pass
+    c._conn = Conn(True)
+    orig = http.client.HTTPConnection
+    http.client.HTTPConnection = lambda *a, **k: Conn(False)
+    try:
+        c._post({"jsonrpc": "2.0", "id": 1, "method": "x"})
+    finally:
+        http.client.HTTPConnection = orig
+    assert calls == [True, False]

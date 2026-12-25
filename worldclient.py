@@ -4,6 +4,9 @@ import http.client, itertools, json, urllib.parse
 class MCPError(Exception):
     pass
 
+STALE = (http.client.RemoteDisconnected, ConnectionResetError, BrokenPipeError, ConnectionAbortedError)
+
+
 class Client:
     def __init__(self, url, token, timeout=30):
         self.url, self._token, self.timeout = url, token, timeout
@@ -21,16 +24,27 @@ class Client:
             h["MCP-Protocol-Version"] = self.proto
         # one kept-alive connection: a new TLS handshake costs seconds on a slow network
         u = urllib.parse.urlsplit(self.url)
-        if self._conn is None:
-            cls = http.client.HTTPSConnection if u.scheme == "https" else http.client.HTTPConnection
-            self._conn = cls(u.netloc, timeout=self.timeout)
-        try:
-            self._conn.request("POST", u.path + (("?" + u.query) if u.query else ""), json.dumps(msg).encode(), h)
-            r = self._conn.getresponse()
-            raw, ctype = r.read().decode("utf-8", "replace"), r.getheader("Content-Type", "")
-        except Exception:
-            self._conn.close(); self._conn = None
-            raise
+        path, data = u.path + (("?" + u.query) if u.query else ""), json.dumps(msg).encode()
+        for attempt in (0, 1):
+            reused = self._conn is not None
+            if self._conn is None:
+                cls = http.client.HTTPSConnection if u.scheme == "https" else http.client.HTTPConnection
+                self._conn = cls(u.netloc, timeout=self.timeout)
+            try:
+                self._conn.request("POST", path, data, h)
+                r = self._conn.getresponse()
+                raw, ctype = r.read().decode("utf-8", "replace"), r.getheader("Content-Type", "")
+                break
+            except STALE as e:
+                self._conn.close(); self._conn = None
+                # a kept-alive socket the server already closed: the request never reached it
+                # (seen in run 01a2aea2: failed after 3 ms). One retry on a fresh socket, same body
+                # and same idempotency_key. A fresh socket that fails is not retried.
+                if not reused or attempt:
+                    raise
+            except Exception:
+                self._conn.close(); self._conn = None
+                raise
         if r.getheader("Connection", "").lower() == "close":
             self._conn.close(); self._conn = None
         self.session = r.getheader("Mcp-Session-Id") or self.session

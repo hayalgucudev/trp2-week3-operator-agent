@@ -164,6 +164,17 @@ def t_stop(a):
     log(event="stop", stop_id=sid, run_id=r, reason=a.get("reason"), virtual_now=a.get("virtual_now"))
     return answer
 
+def wait_event(ek, budget):
+    """True once the worker has finished event ek (state done), False when the budget runs out."""
+    end = time.time() + budget
+    while True:
+        row = STORE.q("SELECT state FROM run_events WHERE ek=?", ek)
+        if not row or row[0][0] != "queued":
+            return bool(row)
+        if time.time() >= end:
+            return False
+        time.sleep(0.2)
+
 HANDLERS = {"describe": t_describe, "start_session": t_start_session, "deliver": t_deliver,
             "status": t_status, "stop": t_stop}
 
@@ -252,7 +263,7 @@ if __name__ == "__main__":
     runtime.setup(STORE, log)
     if os.environ.get("OPERATOR_RELAY_KEY"):
         import relay
-        relay.Relay(STORE, HANDLERS, log, os.environ["OPERATOR_RELAY_URL"], os.environ["OPERATOR_RELAY_KEY"]).start()
+        relay.Relay(STORE, dict(HANDLERS, _wait=wait_event), log, os.environ["OPERATOR_RELAY_URL"], os.environ["OPERATOR_RELAY_KEY"]).start()
         print("relay transport: polling", os.environ["OPERATOR_RELAY_URL"])
     print(f"operator endpoint on http://127.0.0.1:{PORT}/mcp  secret configured: {secret_key() is not None}")
     ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()

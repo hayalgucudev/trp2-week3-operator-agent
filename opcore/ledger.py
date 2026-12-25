@@ -2,6 +2,8 @@
 import json, time
 from . import policy
 
+UNCHECKABLE = object()   # lookup(action) returns this when the world cannot say whether it was sent
+
 def approved_keys(store, run_id):
     return {k for (k,) in store.q("SELECT key FROM approvals WHERE run_id=? AND decision='approved'", run_id)}
 
@@ -27,6 +29,8 @@ def perform(store, run_id, action, do, lookup=None, products=policy.PRODUCTS):
             if lookup is None:
                 return "unknown"          # never resend blind
             found = lookup(action)
+            if found is UNCHECKABLE:
+                return "unknown"          # cannot check, so never resend: a duplicate is worse
             if found is not None:
                 _set(store, key, "done", found)
                 return "done"

@@ -42,3 +42,50 @@ def test_handler_crash_replies_error():
     c = FakeRelay()
     r.handle(c, {"message_id": "x", "kind": "call", "tool": "deliver", "args": {}})
     assert c.calls[-2] == ("endpoint_reply", {"message_id": "x", "error": {"code": "internal_error"}})
+
+
+def test_webhook_goes_to_worker_once_per_webhook_id():
+    got = []
+    r, _ = make()
+    r.handlers["deliver"] = lambda a: got.append(a) or {"event_id": a["event_id"], "status": "accepted"}
+    c = FakeRelay()
+    item = {"message_id": "w1", "run_id": "R", "kind": "webhook", "type": "approval.decided", "webhook_id": "evt_2",
+            "body": {"type": "approval.decided", "timestamp": "2026-12-26T09:00:00Z",
+                     "data": {"approval_id": "ap_1", "decision": "approved", "subject": "order:p1"}}}
+    r.handle(c, item); r.handle(c, {**item, "delivery": 2})
+    assert len(got) == 1
+    assert got[0] == {"run_id": "R", "event_id": "wh:evt_2", "kind": "approval.decided",
+                      "payload": {"approval_id": "ap_1", "decision": "approved", "subject": "order:p1"},
+                      "virtual_now": "2026-12-26T09:00:00Z"}
+
+
+def test_deliver_reply_waits_for_worker_and_acks_first():
+    import time
+    waited = []
+    r, _ = make()
+    r.hold_s = 45
+    r.handlers["_wait"] = lambda ek, budget: waited.append((ek, budget)) or True
+    c = FakeRelay()
+    r.handle(c, {"message_id": "m", "run_id": "R", "kind": "call", "tool": "deliver",
+                 "args": {"event_id": "e1"}, "deadline_ms": (time.time() + 120) * 1000})
+    assert [x[0] for x in c.calls][:2] == ["endpoint_inbox_ack", "endpoint_reply"]
+    assert waited[0][0] == "R:e1" and 44 <= waited[0][1] <= 45
+    # a near deadline shrinks the hold; health is never held
+    waited.clear()
+    r.handle(c, {"message_id": "m2", "run_id": "R", "kind": "call", "tool": "deliver",
+                 "args": {"event_id": "e2"}, "deadline_ms": (time.time() + 8) * 1000})
+    assert waited[0][1] <= 3.1
+    waited.clear()
+    r.handle(c, {"message_id": "h", "kind": "health", "tool": "describe", "args": {}})
+    assert waited == []
+
+
+def test_server_wait_event(tmp_path):
+    import server
+    old = server.STORE
+    server.STORE = server.Store(str(tmp_path / "w.db")); server.STORE.db.executescript(server.SERVER_SCHEMA)
+    server.STORE.q("INSERT OR REPLACE INTO run_events VALUES(?,?,?,?,?,?,?,?,?)", "W:e", "e", "W", "tick", None, "null", "{}", "done", 0)
+    assert server.wait_event("W:e", 1) is True
+    server.STORE.q("UPDATE run_events SET state='queued' WHERE ek='W:e'")
+    assert server.wait_event("W:e", 0.3) is False
+    server.STORE = old
