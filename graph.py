@@ -232,7 +232,11 @@ class Graph:
         if not person:
             return {"situations": []}
         if self.d.s.q("SELECT 1 FROM optout WHERE prospect=?", person):
-            sits = ["after_optout"]                     # only the owner can review an opt-out
+            # a repeated opt-out still runs the opt-out play (same keys, so the world applies it once
+            # and the lead's stage is set); anything else after an opt-out goes to the owner.
+            # Practice run 01a2aeb4: p2 opted out in discovery, then her opt-out mail went to the owner
+            # and stage opted_out was never set.
+            sits = ["optout"] if OPTOUT.search(t) else ["after_optout"]
         elif self.pb is None:
             sits = ["optout"] if OPTOUT.search(t) else ["system:safe_mode"]
         else:

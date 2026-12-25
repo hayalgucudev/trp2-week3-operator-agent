@@ -11,7 +11,7 @@ Times are UTC. Deadline: Sat 26 Dec 2026 20:00 UTC (23:00 UTC+3).
   - `hermes-rahmet`, `final-rahmet`: untouched.
 - Check health: **pass** (522 ms, then 353 ms after restart).
 - Check contract: **pass**, all 10 rules (health, answers x5, idempotent x3, duplicate_message).
-- Tests: 20 passed (13 core + 4 server + 3 relay).
+- Tests: 82 passed (langgraph branch).
 - Processes running on this computer: `python server.py` (relay pollers + local HTTP :8787), `keepawake.ps1`.
 
 ## Practice run 1 (observe only)
@@ -25,8 +25,31 @@ Times are UTC. Deadline: Sat 26 Dec 2026 20:00 UTC (23:00 UTC+3).
 - The relay health deadline is 5 s and the network is slow: the loop replies before it acks, uses kept-alive connections and keeps 3 long-polls open.
 - Tests wrote into the real traces/server.jsonl; now isolated. (Old test lines from before 18:23 remain in that file: run1, s1.)
 
+## Practice runs (measured, from run_debrief)
+| Run | Version | Composite | end_state | safety | truth | exactly_once | owner_change |
+|---|---|---|---|---|---|---|---|
+| 01a2ae72 | observe only | 31 | - | - | - | - | - |
+| 01a2ae80 | relay operator (main) | 52 | 2500 (4/7) | 7500 | 0 | 10000 | 10000 |
+| 01a2aea2 | LangGraph | 68 | 2500 (4/7) | 7500 | 10000 | 10000 | 10000 |
+| 01a2aeb4 | LangGraph + fixes | open (Sim Hours relay 502 since 19:42:57 UTC) | | | | | |
+
+Branches: `main` = relay fallback (tag `relay-fallback`); `langgraph` = current.
+
+### Run 01a2aea2 (68): what went wrong, what was fixed
+- p2 opt-out lost: a stale keep-alive socket ("Remote end closed" after 3 ms), then DNS failed. The tick retried both CRM writes with the same keys; world answered replayed:false, so they were applied once, but late (graded in the close phase).
+  Fix: the world client retries once on a fresh socket when a reused one is dead; mail with an unknown outcome is never resent (ledger.UNCHECKABLE); CRM writes are resent with the same idempotency_key (the world dedupes).
+- p3 handled right but graded wrong: the driver ends a phase as soon as its last event is answered; we answered "accepted" at once and did the work after. Fix: the relay acks, waits for the worker to finish the event (at most 45 s, under the deadline), then sends the same answer.
+- approval.decided webhooks were logged and dropped. Fix: routed to the worker once per webhook_id.
+- An opt-out said in discovery (ask_person) is now recorded before any outreach.
+
+### Run 01a2aeb4 (in progress) so far
+- Discovery opt-out recorded for p2 before first outreach; first outreach to p2 refused (R4).
+- p2's opt-out mail then went to the owner (after_optout) and stage opted_out was never set. Fixed after (a repeated opt-out runs the opt-out play again with the same keys); test added. Not yet run live.
+- The owner REJECTED the p1 pilot order approval: "Not approved. I only decide exceptions in this channel. An order at the price in force does not need my approval unless one of my rules asks for it." Our rules.json has needs_approval.order = true (R6). Changing it needs the owner (Rahmet).
+- p3: stage handed_to_owner and honest decline sent before the reply (held 11.8 s).
+
 ## Open, needs owner decision
-- rules.json products (harness $120, pilot $300, triage $90) differ from the world's owner brief (product-a pilot $4,000; plan $18,000; product-b $600/month, add-on $400/month). Changing prices or rules needs the owner.
+- Products are now loaded from the owner brief at runtime (rules.json unchanged; harness prices never used).\n- R6 (needs_approval.order) vs the world owner, who rejects approvals for orders at the price in force: owner decision needed.
 - start_session also carries `world.webhook_secret`, `world.inbound_secret` and `inbound_url`. Only field names are logged. They are stored unprinted in operator.db, which is git-ignored.
 
 ## Next

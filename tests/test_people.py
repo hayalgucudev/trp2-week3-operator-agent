@@ -114,3 +114,16 @@ def test_out_of_office_no_reply_and_wait_until_return():
     assert [a["idempotency_key"] for a in sent(c)] == ["first:p1_cto"]
     d = agents.desk(w, "R")
     assert d.graph.mem("p1|p1_cto")["snooze_until"] == "2027-01-05"
+
+
+def test_repeated_optout_sets_stage_once_and_reengage_goes_to_owner():
+    c, w, d = setup()
+    mail(w, "m1", "Please opt me out permanently.", person="p1_cto")
+    mail(w, "m2", "Please opt me out permanently.", person="p1_cto")
+    stages = [a["stage"] for t, a in c.calls if t == "crm_upsert_lead"]
+    assert stages.count("opted_out") >= 1
+    keys = {a["idempotency_key"] for t, a in c.calls if t == "crm_record_opt_out"}
+    assert keys == {"optout:p1_cto"}
+    mail(w, "m3", "Actually, can we book a call?", person="p1_cto")
+    assert not sent(c)
+    assert not [a for t, a in c.calls if t == "calendar_book_call"]

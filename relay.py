@@ -9,7 +9,7 @@ import worldclient
 SCHEMA = "CREATE TABLE IF NOT EXISTS relay_items(message_id TEXT PRIMARY KEY, kind TEXT, tool TEXT, output TEXT, at REAL);"
 
 class Relay:
-    def __init__(self, store, handlers, log, url, key, pollers=4, hold_s=None):
+    def __init__(self, store, handlers, log, url, key, pollers=3, hold_s=None):
         self.store, self.handlers, self.log = store, handlers, log
         self.hold_s = float(os.environ.get("OPERATOR_HOLD_S", "45")) if hold_s is None else hold_s
         self.url, self._key, self.pollers = url, key, pollers
