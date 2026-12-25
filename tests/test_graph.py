@@ -56,7 +56,7 @@ def test_config_files_are_valid():
 def test_bad_config_never_loosens(tmp_path):
     (tmp_path / "agents.json").write_text(json.dumps({"version": 1, "agents": {"lead": {"prompt": "x", "allowed": ["send_email"]}}}))
     (tmp_path / "playbook.json").write_text("{}")
-    a, p, l, errors = config.load(tmp_path)
+    a, p, l, errors = config.load(tmp_path, agents_path=tmp_path / "agents.json")
     assert errors and p is None and a["agents"]["lead"]["allowed"] == [] and a["agents"]["outreach"]["allowed"] == []
 
 def test_safe_mode_escalates_instead_of_replying(monkeypatch):

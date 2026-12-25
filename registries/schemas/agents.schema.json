@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Agent registry",
+  "type": "object",
+  "required": ["version", "bases", "agents"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"type": "integer", "minimum": 1},
+    "bases": {"type": "array", "items": {"$ref": "#/definitions/agent"}},
+    "agents": {"type": "array", "minItems": 4, "items": {"$ref": "#/definitions/agent"}}
+  },
+  "definitions": {
+    "agent": {
+      "type": "object",
+      "required": ["id", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*$"},
+        "version": {"type": "integer", "minimum": 1},
+        "base": {"type": "string"},
+        "locked": {"type": "array", "items": {"type": "string"}},
+        "role": {"type": "string", "minLength": 10},
+        "goal": {"type": "string"},
+        "instructions": {"type": "string", "minLength": 10},
+        "model": {"type": "object", "required": ["use"], "additionalProperties": false, "properties": {
+          "use": {"type": "string", "enum": ["none", "triage", "writer"]},
+          "max_tokens": {"type": "integer", "minimum": 1, "maximum": 2000},
+          "daily_usd": {"type": "number", "minimum": 0, "maximum": 2}}},
+        "tools": {"type": "array", "items": {"type": "object", "required": ["action", "tier"], "additionalProperties": false,
+          "properties": {
+            "action": {"type": "string", "enum": ["send_email", "record_opt_out", "set_stage", "book_call", "submit_order",
+                                                   "request_approval", "ask_owner", "record_contact"]},
+            "tier": {"type": "string", "enum": ["act", "act_and_tell", "wait", "never"]}}}},
+        "context_recipe": {"type": "array", "items": {"type": "object", "required": ["source", "form", "budget_tokens"],
+          "additionalProperties": false, "properties": {
+            "source": {"type": "string", "enum": ["event", "prospect", "deal", "promises", "offer", "evidence",
+                                                   "owner_rules", "pipeline", "situation", "approvals"]},
+            "form": {"type": "string", "enum": ["full", "latest", "summary", "ids"]},
+            "budget_tokens": {"type": "integer", "minimum": 0, "maximum": 8000},
+            "pinned": {"type": "boolean"}}}},
+        "context_budget_tokens": {"type": "integer", "minimum": 100, "maximum": 16000},
+        "kept_out": {"type": "array", "items": {"type": "string"}},
+        "memory": {"type": "object", "required": ["reads", "writes"], "additionalProperties": false, "properties": {
+          "reads": {"type": "array", "items": {"type": "string", "enum": ["prospect", "work", "business"]}},
+          "writes": {"type": "array", "items": {"type": "string", "enum": ["prospect", "work", "business"]}}}},
+        "triggers": {"type": "array", "items": {"type": "string"}},
+        "skills": {"type": "array", "items": {"type": "string"}},
+        "evals": {"type": "array", "items": {"type": "string"}},
+        "lineage": {"type": "array", "items": {"type": "object", "required": ["version", "by", "why"],
+          "properties": {"version": {"type": "integer"}, "by": {"type": "string"}, "why": {"type": "string"},
+                         "evals": {"type": "string"}}}}
+      }
+    }
+  }
+}

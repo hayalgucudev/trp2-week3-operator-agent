@@ -320,7 +320,23 @@ class Desk:
             out.append({"agent": "delivery", "action": "set_stage", "key": f"stage:{b['lead_id']}:pilot_ordered",
                         "lead_id": b["lead_id"], "stage": "pilot_ordered", "requires": ["resume:" + key],
                         "reason": f"Owner approved pilot order {b['order_id']} ({b['summary']})."})
+            out += self.order_news(b, key, approved=status == "approved", requires=["resume:" + key])
         return out
+
+    def order_news(self, b, key, approved, requires=()):
+        """Keep the customer informed of the owner's decision on their pilot order; the message closes
+        the promise made when the order went to the owner (ref = the order key)."""
+        if not b.get("prospect"):
+            return []
+        if approved:
+            text = (f"Your pilot order {b['order_id']} is placed, starting {b.get('start_week')}. "
+                    "I will tell you when the delivery starts.")
+            part = {"text": text, "requires": list(requires), "ok_states": ["done"], "alt": ""}
+        else:
+            part = {"text": "Our owner will contact you directly about the pilot order."}
+        return [{"agent": "delivery", "action": "send_email", "key": f"order-news:{key}:{'ok' if approved else 'no'}",
+                 "prospect": b["prospect"], "lead_id": b.get("lead_id"), "subject": "Your pilot order",
+                 "parts": [part], "closes": [key], "requires": list(requires) if approved else []}]
 
     def resume_approval(self, key, approved, aid):
         row = self.s.q("SELECT body FROM actions WHERE key=?", f"{self.run}:{key}")

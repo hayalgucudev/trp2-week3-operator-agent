@@ -21,6 +21,12 @@ class Store:
         self.lock = threading.RLock()
         self.inflight = set()
         self.db.executescript(SCHEMA)
+        self.migrate()
+
+    def migrate(self):
+        cols = {r[1] for r in self.db.execute("PRAGMA table_info(promises)")}
+        if "ref" not in cols:          # promises tied to the action they are about
+            self.db.execute("ALTER TABLE promises ADD COLUMN ref TEXT")
 
     def q(self, sql, *args):
         with self.lock:

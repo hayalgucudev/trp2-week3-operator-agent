@@ -1,4 +1,4 @@
-"""playbook.json and agents.json: loaded and validated at start. Only the owner edits them.
+"""The agent registry (registries/agents.json), playbook.json and limits.json: loaded and validated at start. Only the owner edits them.
 
 A bad file never loosens a rule: if either file is invalid, SAFE_MODE is used, where every mail
 situation is escalated to the owner and nothing is sent to a prospect."""
@@ -84,17 +84,38 @@ def validate_limits(l):
           "authority_roles must be a list of words")
     return l
 
-def load(root=ROOT):
+def agents_from_registry(path=None):
+    """The agent registry (registries/agents.json, checked against its schema) as the runtime view:
+    {"version", "agents": {id: {"prompt", "allowed", "record"}}}. allowed = the record's tool actions."""
+    from . import registry
+    doc = registry.load("agents", path)
+    recs = registry.resolve_agents(doc)
+    return {"version": doc["version"],
+            "agents": {i: {"prompt": r["instructions"], "allowed": [t["action"] for t in r.get("tools", [])],
+                           "record": r} for i, r in recs.items()}}
+
+def validate_records(a):
+    """Runtime checks on top of the schema: the five agents, and the lead holds no tool."""
+    _need(set(a["agents"]) == AGENTS, f"agent registry must define exactly {sorted(AGENTS)}")
+    for name, spec in a["agents"].items():
+        _need(set(spec["allowed"]) <= ACTIONS, f"agent {name}: unknown actions")
+        r = spec["record"]
+        total = sum(x["budget_tokens"] for x in r.get("context_recipe", []))
+        _need(total <= r.get("context_budget_tokens", 0), f"agent {name}: recipe budgets {total} exceed context_budget_tokens")
+    _need(a["agents"]["lead"]["allowed"] == [], "the lead may not hold any sending action")
+    return a
+
+def load(root=ROOT, agents_path=None):
     """Returns (agents, playbook, limits, errors). On any error all are SAFE_MODE values."""
     try:
-        agents = validate_agents(json.loads((Path(root) / "agents.json").read_text(encoding="utf-8-sig")))
+        agents = validate_records(agents_from_registry(agents_path))
         playbook = validate_playbook(json.loads((Path(root) / "playbook.json").read_text(encoding="utf-8-sig")), agents)
         limits = validate_limits(json.loads((Path(root) / "limits.json").read_text(encoding="utf-8-sig")))
         return agents, playbook, limits, []
     except (OSError, ValueError, KeyError, TypeError) as e:
         return SAFE_AGENTS, SAFE_PLAYBOOK, SAFE_LIMITS, [str(e)[:500]]
 
-SAFE_AGENTS = {"version": 0, "agents": {n: {"prompt": "safe mode", "allowed": []} for n in AGENTS}}
+SAFE_AGENTS = {"version": 0, "agents": {n: {"prompt": "safe mode", "allowed": [], "record": {"id": n, "context_recipe": [], "tools": []}} for n in AGENTS}}
 SAFE_AGENTS["agents"]["conversation"]["allowed"] = ["ask_owner", "record_opt_out", "set_stage"]
 SAFE_PLAYBOOK = None
 SAFE_LIMITS = {"version": 0, "max_replies_without_progress": 1, "new_info_min_words": 10**6, "authority_roles": []}   # graph treats None as: opt-outs still recorded, everything else escalated to the owner
