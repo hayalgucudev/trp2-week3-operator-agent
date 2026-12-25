@@ -1,5 +1,5 @@
 """Minimal MCP streamable-HTTP client for the world door. The token is sent, never logged."""
-import http.client, itertools, json, urllib.parse
+import http.client, itertools, json, threading, urllib.parse
 
 class MCPError(Exception):
     pass
@@ -10,7 +10,16 @@ STALE = (http.client.RemoteDisconnected, ConnectionResetError, BrokenPipeError, 
 class Client:
     def __init__(self, url, token, timeout=30):
         self.url, self._token, self.timeout = url, token, timeout
-        self.session, self.proto, self._ids, self._conn = None, None, itertools.count(1), None
+        self.session, self.proto, self._ids, self._local = None, None, itertools.count(1), threading.local()
+
+    # one kept-alive connection per thread: calls from parallel threads (discovery) never share a socket
+    @property
+    def _conn(self):
+        return getattr(self._local, "conn", None)
+
+    @_conn.setter
+    def _conn(self, v):
+        self._local.conn = v
 
     def __repr__(self):
         return f"Client({self.url!r})"

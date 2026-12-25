@@ -89,7 +89,11 @@ def _check(c, store, run_id, action, products, approved):
         ("unknown_amount", bool(quoted - allowed), "R4 amount not in product registry"),
         ("discount", _has(c["discount_words"], text), "R5 discount or free work needs approval"),
         ("claims", _has(c["claim_words"], text), "R9 unproven claim needs approval"),
-        ("order", kind == "order", "R6 pilot order needs approval"),
+        # R6 option (c): an order goes without asking only when the owner entry delegates orders at the
+        # price in force and the code check just before sending found no exception (graph.order_check)
+        ("order", kind == "order" and not (action.get("delegated") is True and action.get("exceptions") == []),
+         "R6 pilot order needs approval" + (": " + "; ".join(action.get("exceptions") or [])[:400]
+                                            if action.get("exceptions") else "")),
         ("price", kind == "quote" or bool(quoted), "R7 sending a price needs approval"),
     ]
     if action["key"] not in approved:

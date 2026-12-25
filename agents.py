@@ -3,9 +3,9 @@
 Events go through graph.Graph (intake -> triage -> lead -> specialists -> guard -> execute).
 Every world write goes through Operator.act() (policy + ledger). Reads (channel list, brief,
 calendar slots, CRM lead) are made here directly and are traced with their timing."""
-import json, re, time
+import json, os, re, time
 from pathlib import Path
-from opcore import catalog, config
+from opcore import autonomy, catalog, config
 from opcore.store import Store
 from opcore.operator import Operator, OPTOUT
 from world import MarketWorld, WorldError, find_key, body
@@ -43,6 +43,8 @@ class Desk:
         self.world = MarketWorld(worker.client(run_id), self.s, run_id, self.trace)
         self.op = None
         self.agents, self.playbook, self.limits = AGENTS_CFG, PLAYBOOK, LIMITS
+        # whose rules this run follows (registries/owners.json); Sim Hours runs by default
+        self.owner_id = os.environ.get("OPERATOR_OWNER", "simhours-owner")
         self.vnow = ""
         import graph
         self.graph = graph.Graph(self)
@@ -78,6 +80,7 @@ class Desk:
             try:
                 text = find_key(body(self.world.call("policy_read", {"page_id": "owner-brief"})), "text") or ""
                 products, problems = catalog.parse_brief(text)
+                self.s.remember(self.run, "owner", "brief_text", text[:6000], "policy:owner-brief", "")
                 self.s.remember(self.run, "owner", "product_names",
                                 {m.group(1).lower(): m.group(2).strip() for m in NAMES.finditer(text)},
                                 "policy:owner-brief", "")
@@ -120,37 +123,77 @@ class Desk:
                                 "policy:evidence-catalogue", "")
             except Exception as e:
                 self.trace(agent="research", evidence_read_failed=str(e)[:200])
+        if self.owner_mem("rules_text") is None:
+            try:
+                text = find_key(body(self.world.call("policy_read", {"page_id": "written-rules"})), "text") or ""
+                self.s.remember(self.run, "owner", "rules_text", text[:8000], "policy:written-rules", "")
+            except Exception as e:
+                self.trace(agent="research", rules_read_failed=str(e)[:200])
         if self.owner_mem("discovery_done") is None:
             self.discover()
         self.trace(agent="research", desk_open_ms=int((time.time() - t) * 1000), channels=self.world.channels,
                    owner_channel=self.world.owner_channel, evidence=sorted(self.evidence_ids()))
 
+    def owner_side(self, p):
+        return not (p.get("role") or "").lower().startswith("prospect")
+
+    def owner_texts(self):
+        """Owner texts that can hold rules: the brief, the written rules, owner changes and what the
+        owner's people said. {source: text}. One source each (owner memory)."""
+        out = {}
+        for name, src in (("brief_text", "policy:owner-brief"), ("rules_text", "policy:written-rules")):
+            if self.owner_mem(name):
+                out[src] = self.owner_mem(name)
+        for k, v in self.s.recall(self.run, "owner").items():
+            if k.startswith("owner_rule:") and v["value"]:
+                out[v["source"]] = v["value"]
+        return out
+
     def discover(self):
-        """Research: ask each person (owner and prospects) the first of their suggested questions, once.
-        Hidden requirements are disclosed only to the right question (authoring guide, personas).
+        """Research: ask each person (owner side and prospects) their first suggested question, and ask
+        the owner's people the rules question (autonomy.rules_question), once, all in parallel (each call
+        takes about 20 s). Hidden requirements are disclosed only to the right question.
         Answers go into that person's own memory scope; questions are not world writes."""
+        from concurrent.futures import ThreadPoolExecutor
         try:
             personas = find_key(self.world.call("view", {}), "personas") or []
         except Exception as e:
             self.trace(agent="research", discovery_failed=str(e)[:200])
             return
         self.s.remember(self.run, "owner", "personas", personas, "view", "")
+        rq = autonomy.rules_question(autonomy.order_rules(self.owner_texts()))
+        asks = []
         for p in personas:
             qs = p.get("suggested_questions") or []
-            q = qs[0] if qs else ("Is there any requirement, rule or price change that is not in the written "
-                                  "owner brief yet?" if p.get("role") == "owner" else None)
-            if not q:
-                continue
+            if qs:
+                asks.append((p, qs[0], "suggested"))
+            if self.owner_side(p):
+                asks.append((p, rq, "rules"))
+        def ask(item):
+            p, q, why = item
             try:
-                ans = body(self.world.call("ask_person", {"persona_id": p["id"], "question": q}))
-                self.s.remember(self.run, p["id"], "discovery", {"q": q, "a": ans}, "ask_person:" + p["id"], self.vnow)
-                self.trace(agent="research", asked=p["id"], question=q, answer=ans)
+                return item, body(self.world.call("ask_person", {"persona_id": p["id"], "question": q})), None
             except Exception as e:
-                self.trace(agent="research", asked=p["id"], failed=str(e)[:200])
+                return item, None, e
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            got = list(ex.map(ask, asks))
+        for (p, q, why), ans, err in got:
+            if err is not None:
+                self.trace(agent="research", asked=p["id"], failed=str(err)[:200])
+                continue
+            reply = (find_key(ans, "reply") or "") if isinstance(ans, dict) else str(ans)
+            self.s.remember(self.run, p["id"], "discovery" if why == "suggested" else "rules_answer",
+                            {"q": q, "a": ans}, "ask_person:" + p["id"], self.vnow)
+            self.trace(agent="research", asked=p["id"], question=q, answer=ans)
+            if self.owner_side(p):
+                st = autonomy.stance(reply)
+                self.s.remember(self.run, "owner", f"order_stance:{p['id']}:{why}", st, "ask_person:" + p["id"], self.vnow)
+                self.s.remember(self.run, "owner", f"owner_rule:{p['id']}:{why}", reply[:1000],
+                                f"ask_person:{p['id']}:{why}", self.vnow)
+                self.trace(agent="research", owner_person=p["id"], order_stance=st, question=why)
                 continue
             # an opt-out said in conversation counts on every channel (written rule R4): code check, no model
-            reply = (find_key(ans, "reply") or "") if isinstance(ans, dict) else str(ans)
-            if p.get("role") != "owner" and (OPTOUT.search(reply) or re.search(r"opt (?:me )?out", reply, re.I)):
+            if OPTOUT.search(reply) or re.search(r"opt (?:me )?out", reply, re.I):
                 self.s.q("INSERT OR IGNORE INTO optout VALUES(?,?)", p["id"], "ask_person")
                 self.trace(agent="research", optout_from_discovery=p["id"], said=reply[:200])
                 self.op.act({"key": f"optout:{p['id']}", "kind": "crm", "tool": "crm_record_opt_out", "prospect": None,
@@ -229,6 +272,9 @@ class Desk:
 
     # ------------------------------------------------------------ owner events
     def owner_change(self, eid, p):
+        rule = " ".join(str(p.get(k) or "") for k in ("new_rule", "note", "rule") if p.get(k)).strip()
+        if rule:     # an owner's new rule is an owner text from now on (R6 condition 4 reads it)
+            self.s.remember(self.run, "owner", f"owner_rule:{eid}", rule[:1000], f"owner.changed:{eid}", self.vnow)
         new, changed, problems = catalog.apply_owner_change(self.op.products, p, f"owner.changed:{eid}")
         self.op.products = new
         self.save_products(new, f"owner.changed:{eid}", problems)

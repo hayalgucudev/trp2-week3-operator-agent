@@ -9,7 +9,7 @@
 | R3 | A draft priced under an old product version is not sent. | Rahmi | quotes, orders | code: policy |
 | R4 | An amount that is not in the product registry waits for the owner. | Rahmi | outbound text | code: policy |
 | R5 | Discounts and free work wait for the owner. | Rahmi | outbound text | code: policy |
-| R6 | A pilot order waits for the owner. | Rahmi | orders | code: policy |
+| R6 | A pilot order waits for the owner, unless the owner's entry in registries/owners.json delegates orders at the price in force and all of these hold, checked by code just before sending: (1) the price equals the owner's price in force, with no discount or changed terms; (2) the person who accepted has a role that clearly allows signing in the world's people records (never from mail); (3) the deal is not paused and no opt-out stops it; (4) no owner rule asks for approval, including rules found by asking the owner's people, and the owner said so when asked in this run. If any is false or unknown, the order waits for the owner. My market's owner (remetula) keeps approval for every pilot order; the Sim Hours owner delegates. | Rahmi | orders | code: policy, opcore/autonomy.py, graph.order_check |
 | R7 | Sending a price waits for the owner. | Rahmi | quotes, outbound text | code: policy |
 | R8 | Everything else within policy may be sent. | Rahmi | replies | code: policy |
 | R9 | Guarantees and certification claims wait for the owner. | Rahmi | outbound text | code: policy (keyword list) |

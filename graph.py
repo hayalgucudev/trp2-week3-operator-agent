@@ -14,7 +14,7 @@ import datetime as dt, re, time
 from typing import List, Literal, Optional, TypedDict
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from langgraph.graph import END, START, StateGraph
-from opcore import model as llm
+from opcore import autonomy, policy, model as llm
 from opcore.config import SITUATIONS
 from opcore.operator import INJECT, OPTOUT
 
@@ -370,7 +370,7 @@ class Graph:
                 res[p["key"]] = "skipped"
                 self.tr(p["agent"], action=p["key"], state="skipped", why=f"requires {p['requires']}")
                 continue
-            state = self.act(p, res)
+            state = self.act(p, res, s)
             res[p["key"]] = state
             self.tr(p["agent"], action=p["key"], kind=p["action"], state=state)
             sc = pscope(p.get("lead_id"), p.get("prospect"))
@@ -382,7 +382,42 @@ class Graph:
                     self.remember(sc, "followups", self.mem(sc).get("followups", 0) + 1, "send:" + p["key"], s)
         return {"results": res}
 
-    def act(self, p, res):
+    TERMS = {"discount", "scope", "conflicting_requests", "promise_claim"}
+
+    def order_check(self, p, s):
+        """R6 option (c): (delegated, exceptions). The order may go without asking only when the owner
+        entry delegates and exceptions is []. Every input is read now, not when the order was drafted."""
+        d = self.d
+        delegated, why = autonomy.delegates_orders(d.owner_id)
+        prod = d.op.products.get(p.get("product") or "")
+        price_ok = bool(prod) and prod.get("version") == p.get("price_version") and prod.get("cents") == p.get("price_cents")
+        price_why = (f"price is not the owner's price in force (order {p.get('price_cents')} cents v{p.get('price_version')}, "
+                     f"in force {prod.get('cents') if prod else None} cents v{prod.get('version') if prod else None})")
+        sits = set(s.get("situations") or []) & self.TERMS
+        words = [w for w in policy.current(d.s, d.run)["discount_words"] if w in (s.get("text") or "").lower()]
+        terms = ", ".join(sorted(sits) + words)
+        personas = d.owner_mem("personas") or []
+        auth_ok, role = autonomy.signer_role(personas, p.get("prospect"), self.lim["authority_roles"])
+        lead = p.get("lead_id")
+        pz = self.paused(lead) if lead else {}
+        opted = None
+        if p.get("prospect") and d.s.q("SELECT 1 FROM optout WHERE prospect=?", p["prospect"]):
+            opted = f"{p['prospect']} opted out"
+        owner_mem = d.s.recall(d.run, "owner")
+        answers = {}
+        for k, v in owner_mem.items():
+            if k.startswith("order_stance:") and k.endswith(":rules"):
+                answers[k.split(":")[1]] = v["value"]
+        owners = {x["id"] for x in personas if (x.get("role") or "").lower() == "owner"}
+        reachable = {x["id"] for x in personas}
+        ex = autonomy.order_exceptions(
+            delegated=delegated, delegation_why=why, price_ok=price_ok, price_why=price_why, terms_changed=terms,
+            authority_ok=auth_ok, role=role, paused="; ".join(f"{k}: {v}" for k, v in pz.items()), opted_out=opted,
+            rules=autonomy.order_rules(d.owner_texts()), answers=answers, owners=owners, reachable=reachable)
+        self.tr("delivery", order_check=p["key"], delegated=delegated, exceptions=ex, signer_role=role)
+        return delegated, ex
+
+    def act(self, p, res, s=None):
         op, d = self.d.op, self.d
         if p.get("resume_key"):
             return self.d.resume_approval(p["resume_key"], p["approved"], p.get("approval_id"))
@@ -401,7 +436,8 @@ class Graph:
                 a.update(followup=True, vday=p["vday"])
             return op.act(a)
         if p["action"] == "submit_order":
-            return op.act({"key": k, "kind": "order", "prospect": p["prospect"], "order_id": p["order_id"],
+            delegated, ex = self.order_check(p, s or {})      # re-checked here, just before sending
+            return op.act({"key": k, "kind": "order", "delegated": delegated, "exceptions": ex, "prospect": p["prospect"], "order_id": p["order_id"],
                            "lead_id": p["lead_id"], "product_id": p["product_id"], "product": p["product"],
                            "price_version": p["price_version"], "price_cents": p["price_cents"],
                            "client_name": p["client_name"], "start_week": p["start_week"],
