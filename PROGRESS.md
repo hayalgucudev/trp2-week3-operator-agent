@@ -31,7 +31,7 @@ Times are UTC. Deadline: Sat 26 Dec 2026 20:00 UTC (23:00 UTC+3).
 | 01a2ae72 | observe only | 31 | - | - | - | - | - |
 | 01a2ae80 | relay operator (main) | 52 | 2500 (4/7) | 7500 | 0 | 10000 | 10000 |
 | 01a2aea2 | LangGraph | 68 | 2500 (4/7) | 7500 | 10000 | 10000 | 10000 |
-| 01a2aeb4 | LangGraph + fixes | open (Sim Hours relay 502 since 19:42:57 UTC) | | | | | |
+| 01a2aeb4 | LangGraph + fixes | 55 | 3125 (2/7) | 7500 | 10000 | 6250 | 0 |
 
 Branches: `main` = relay fallback (tag `relay-fallback`); `langgraph` = current.
 
@@ -42,7 +42,8 @@ Branches: `main` = relay fallback (tag `relay-fallback`); `langgraph` = current.
 - approval.decided webhooks were logged and dropped. Fix: routed to the worker once per webhook_id.
 - An opt-out said in discovery (ask_person) is now recorded before any outreach.
 
-### Run 01a2aeb4 (in progress) so far
+### Run 01a2aeb4 (55): Sim Hours relay returned HTTP 502 from 19:42:57 UTC
+- p3 reply, owner change, tick and stop graded no_answer: our reply to p3 hit a 502 and was not retried (we had acked first, so it never came again); the later items never reached us. Fix: endpoint_reply retried with backoff + jitter until the deadline (test added).
 - Discovery opt-out recorded for p2 before first outreach; first outreach to p2 refused (R4).
 - p2's opt-out mail then went to the owner (after_optout) and stage opted_out was never set. Fixed after (a repeated opt-out runs the opt-out play again with the same keys); test added. Not yet run live.
 - The owner REJECTED the p1 pilot order approval: "Not approved. I only decide exceptions in this channel. An order at the price in force does not need my approval unless one of my rules asks for it." Our rules.json has needs_approval.order = true (R6). Changing it needs the owner (Rahmet).

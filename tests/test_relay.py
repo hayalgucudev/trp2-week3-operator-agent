@@ -89,3 +89,23 @@ def test_server_wait_event(tmp_path):
     server.STORE.q("UPDATE run_events SET state='queued' WHERE ek='W:e'")
     assert server.wait_event("W:e", 0.3) is False
     server.STORE = old
+
+
+def test_reply_is_retried_until_it_lands():
+    import time
+    r, _ = make()
+    r._client = lambda: c
+    class Flaky(FakeRelay):
+        fails = 2
+        def call(s, name, args):
+            if name == "endpoint_reply" and s.fails:
+                s.fails -= 1
+                s.calls.append((name, "502"))
+                raise RuntimeError("HTTP 502")
+            return super().call(name, args)
+    c = Flaky()
+    r.handle(c, {"message_id": "m", "run_id": "R", "kind": "call", "tool": "deliver",
+                 "args": {"event_id": "e1"}, "deadline_ms": (time.time() + 30) * 1000})
+    replies = [a for n, a in c.calls if n == "endpoint_reply"]
+    assert replies[:2] == ["502", "502"] and replies[2]["output"]["status"] == "accepted"
+    assert len(replies) == 3

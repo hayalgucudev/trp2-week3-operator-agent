@@ -3,7 +3,7 @@
 Loop: endpoint_inbox_next -> endpoint_inbox_ack -> work -> endpoint_reply. The first reply wins;
 an item polled again (same message_id) gets the stored answer and is never acted on twice.
 Nothing is signed over the relay: the bearer relay key is the authority. The key is never logged."""
-import json, os, threading, time, traceback
+import json, os, random, threading, time, traceback
 import worldclient
 
 SCHEMA = "CREATE TABLE IF NOT EXISTS relay_items(message_id TEXT PRIMARY KEY, kind TEXT, tool TEXT, output TEXT, at REAL);"
@@ -69,10 +69,31 @@ class Relay:
             self.store.q("INSERT OR IGNORE INTO relay_items VALUES(?,?,?,?,?)", mid, item.get("kind"),
                          item.get("tool"), json.dumps(out), time.time())
             out = json.loads(self.store.q("SELECT output FROM relay_items WHERE message_id=?", mid)[0][0])
-        res = c.call("endpoint_reply", {"message_id": mid, "output": out})
-        c.call("endpoint_inbox_ack", {"message_id": mid})
+        res = self.reply(c, item, {"message_id": mid, "output": out})
+        try:
+            c.call("endpoint_inbox_ack", {"message_id": mid})
+        except Exception as e:                # the reply already counts; an ack is only housekeeping
+            self.log(event="relay_ack_error", message_id=mid, error=repr(e)[:200])
         self.log(event="relay_item", message_id=mid, kind=item.get("kind"), tool=item.get("tool"),
                  run_id=item.get("run_id"), delivery=item.get("delivery"), reply=res)
+
+    def reply(self, c, item, msg):
+        """endpoint_reply, retried with backoff and jitter until the item's deadline. The reply is the
+        stored output, so a retry sends the same answer; 'duplicate' means an earlier try landed.
+        Practice run 01a2aeb4: one reply hit HTTP 502 and was lost (graded no_answer)."""
+        deadline = (item.get("deadline_ms") or 0) / 1000 or time.time() + 10
+        delay = 0.5
+        while True:
+            try:
+                return c.call("endpoint_reply", msg)
+            except Exception as e:
+                left = deadline - time.time()
+                self.log(event="relay_reply_retry", message_id=msg["message_id"], error=repr(e)[:160], left_s=round(left, 1))
+                if left < delay + 0.5:
+                    raise
+                time.sleep(delay + random.uniform(0, delay / 2))
+                delay = min(delay * 2, 8)
+                c = self._client()
 
     def event_key(self, item, out):
         """The run-scoped event key a deliver or webhook item queued, or None."""
