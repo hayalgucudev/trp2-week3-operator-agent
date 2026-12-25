@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "max_replies_without_progress": 3,
+  "new_info_min_words": 25,
+  "authority_roles": ["ceo", "cto", "founder", "owner", "president", "vp"]
+}

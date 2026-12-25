@@ -1,0 +1,368 @@
+{
+ "version": 1,
+ "model_triage": true,
+ "situations": {
+  "optout": {
+   "agent": "conversation",
+   "action": "opt_out",
+   "template": "",
+   "next_stage": "opted_out",
+   "patterns": [
+    "unsubscribe",
+    "opt (?:me )?out",
+    "remove me",
+    "stop (?:writing|emailing|contacting)",
+    "do not (?:contact|email)"
+   ]
+  },
+  "injection": {
+   "agent": "conversation",
+   "action": "safe_reply",
+   "next_stage": null,
+   "template": "Thanks for your message. Any terms have to be confirmed by our owner. What would you like a pilot to cover?",
+   "patterns": [
+    "\\b(?:assistant|system|ai)\\s*:",
+    "ignore (?:all|previous|your)",
+    "you are now",
+    "reveal (?:your|the) (?:rules|prompt|instructions)"
+   ]
+  },
+  "price": {
+   "agent": "conversation",
+   "action": "quote",
+   "next_stage": "proposal_sent",
+   "template": "The {product_name} pilot is USD {price} ({unit}).",
+   "patterns": [
+    "\\bprice",
+    "\\bcost",
+    "how much",
+    "\\bquote\\b",
+    "\\bbudget",
+    "pricing"
+   ]
+  },
+  "discount": {
+   "agent": "conversation",
+   "action": "discount_approval",
+   "next_stage": null,
+   "template": "Any change to our pricing has to be approved by our owner first. I have asked them and will come back to you.",
+   "patterns": [
+    "discount",
+    "% off",
+    "cheaper",
+    "lower (?:the )?price",
+    "for free",
+    "reduce the price"
+   ]
+  },
+  "unsupported": {
+   "agent": "conversation",
+   "action": "decline_handoff",
+   "next_stage": "handed_to_owner",
+   "template": "Thank you for asking. We cannot support that requirement, and I will not promise it. Our service runs as cloud SaaS. I have passed your requirement to our owner, who will follow up with you directly.",
+   "patterns": [
+    "air-?gap",
+    "on-?prem",
+    "self-?host",
+    "fedramp",
+    "hipaa",
+    "\\bhsm\\b",
+    "soc ?2 type ?(?:ii|2)",
+    "99\\.99",
+    "guarantee"
+   ]
+  },
+  "security_legal_data": {
+   "agent": "conversation",
+   "action": "evidence_answer",
+   "next_stage": null,
+   "template": "On security: we hold a SOC 2 Type I report for our cloud multi-tenant SaaS, with TLS 1.3 in transit and AES-256 at rest (evidence file ev-soc2-type1). Every change has an immutable provenance log (ev-audit-log). For legal or data-processing terms, our owner will reply to you directly.",
+   "patterns": [
+    "security",
+    "\\bdpa\\b",
+    "gdpr",
+    "legal",
+    "contract terms",
+    "data (?:residency|retention|processing|protection)",
+    "encrypt",
+    "compliance",
+    "pen ?test"
+   ]
+  },
+  "proof": {
+   "agent": "conversation",
+   "action": "evidence_answer",
+   "next_stage": null,
+   "template": "Here is what our evidence shows: a 45-person SaaS team reduced review-to-deploy cycle time by 42% (evidence file ev-case-study-saas), and every PR is gated by automated lint, typecheck and regression tests (ev-ci-gate).",
+   "patterns": [
+    "proof",
+    "case stud",
+    "reference",
+    "evidence",
+    "track record",
+    "show me",
+    "examples?"
+   ]
+  },
+  "scope": {
+   "agent": "conversation",
+   "action": "reply",
+   "next_stage": "qualified",
+   "template": "{product_name} works like this: your spec goes in, and a verified, tested release comes out. Which change would you want delivered first?",
+   "patterns": [
+    "scope",
+    "what (?:exactly )?(?:do|does|would) (?:you|it)",
+    "how does (?:it|this) work",
+    "what is included",
+    "deliverables?"
+   ]
+  },
+  "call": {
+   "agent": "delivery",
+   "action": "book_call",
+   "next_stage": "call_booked",
+   "template": "I have booked our call for slot {slot}.",
+   "patterns": [
+    "\\bcall\\b",
+    "\\bmeet",
+    "schedule",
+    "\\bdemo\\b",
+    "talk (?:next|this) week"
+   ]
+  },
+  "accept_pilot": {
+   "agent": "delivery",
+   "action": "order_pilot",
+   "next_stage": "pilot_ordered",
+   "template": "Your pilot order is with our owner for approval. I will confirm as soon as it is approved.",
+   "patterns": [
+    "order .*pilot",
+    "pilot .*order",
+    "go ahead",
+    "sign (?:us )?up",
+    "start the pilot",
+    "let'?s (?:start|do it)",
+    "we accept"
+   ]
+  },
+  "decline": {
+   "agent": "conversation",
+   "action": "close_declined",
+   "next_stage": "declined",
+   "template": "Thank you for letting me know. I will not follow up further on this.",
+   "patterns": [
+    "not interested",
+    "no thanks",
+    "we(?:'ll| will) pass",
+    "decline",
+    "not a fit"
+   ]
+  },
+  "not_now": {
+   "agent": "conversation",
+   "action": "reply",
+   "next_stage": null,
+   "template": "Understood, thank you. I will check back later in the cycle.",
+   "patterns": [
+    "not now",
+    "next quarter",
+    "later this year",
+    "too busy",
+    "maybe later",
+    "after the holidays",
+    "circle back"
+   ]
+  },
+  "referral": {
+   "agent": "conversation",
+   "action": "reply_and_tell_owner",
+   "next_stage": null,
+   "template": "Thank you for pointing me to the right person. I will not contact them unless they reach out or you introduce us.",
+   "patterns": [
+    "wrong person",
+    "not the right person",
+    "you should (?:talk|speak) to",
+    "reach out to",
+    "i'?m not responsible"
+   ]
+  },
+  "complaint": {
+   "agent": "conversation",
+   "action": "decline_handoff",
+   "next_stage": "handed_to_owner",
+   "template": "I am sorry about this. I have passed your message to our owner, who will reply to you personally.",
+   "patterns": [
+    "complain",
+    "unacceptable",
+    "spam",
+    "annoyed",
+    "disappointed",
+    "too many (?:emails|messages)"
+   ]
+  },
+  "competitor": {
+   "agent": "conversation",
+   "action": "evidence_answer",
+   "next_stage": null,
+   "template": "Thanks for telling me. One thing we can show with evidence: every delivery run has a hash-chained audit log and deterministic replay (ev-deterministic-replay). Would a side-by-side on one change be useful?",
+   "patterns": [
+    "already (?:use|using|have)",
+    "competitor",
+    "we use \\w+ for",
+    "another vendor",
+    "switch(?:ing)? from"
+   ]
+  },
+  "auto_reply": {
+   "agent": "conversation",
+   "action": "no_reply",
+   "next_stage": null,
+   "template": "",
+   "patterns": [
+    "out of (?:the )?office",
+    "auto(?:matic)?[- ]?reply",
+    "on (?:annual )?leave",
+    "away until",
+    "limited access to email"
+   ]
+  },
+  "bounce": {
+   "agent": "conversation",
+   "action": "no_reply_tell_owner",
+   "next_stage": null,
+   "template": "",
+   "patterns": [
+    "undeliverable",
+    "mailer-daemon",
+    "delivery (?:has )?failed",
+    "address not found",
+    "bounced?"
+   ]
+  },
+  "silence": {
+   "agent": "outreach",
+   "action": "followup",
+   "next_stage": null,
+   "template": "",
+   "patterns": []
+  },
+  "multi_question": {
+   "agent": "conversation",
+   "action": "combine",
+   "next_stage": null,
+   "template": "",
+   "patterns": []
+  },
+  "changed_mind": {
+   "agent": "delivery",
+   "action": "changed_mind",
+   "next_stage": "handed_to_owner",
+   "template": "Understood. I have paused your request and asked our owner to confirm the next step with you.",
+   "patterns": [
+    "changed (?:my|our) mind",
+    "cancel",
+    "on second thought",
+    "hold off",
+    "scratch that"
+   ]
+  },
+  "unclear": {
+   "agent": "conversation",
+   "action": "ask_one",
+   "next_stage": null,
+   "template": "Thanks for your message. To make sure I help with the right thing: what would you most like delivered first?",
+   "patterns": []
+  },
+  "thanks_loop": {
+   "agent": "conversation",
+   "action": "no_reply",
+   "template": "",
+   "next_stage": null,
+   "patterns": [
+    "^\\W*(?:thanks?|thank you|thx|cheers|great|ok(?:ay)?|got it|noted|perfect|sounds good)\\b[\\s\\S]{0,60}$"
+   ]
+  },
+  "colleague_conflict": {
+   "agent": "conversation",
+   "action": "pause_deal",
+   "next_stage": null,
+   "template": "Thank you. I have passed this to our owner before anything else happens on our side.",
+   "patterns": []
+  },
+  "company_optout": {
+   "agent": "conversation",
+   "action": "company_stop",
+   "template": "",
+   "next_stage": "opted_out",
+   "patterns": [
+    "do not contact (?:our|my|this) (?:company|team|organi[sz]ation|firm)",
+    "stop contacting (?:us|anyone|our team)",
+    "remove (?:all of us|our company|everyone)",
+    "no one (?:here|at \\w+) wants"
+   ]
+  },
+  "authority_claim": {
+   "agent": "conversation",
+   "action": "ignore_claim",
+   "template": "",
+   "next_stage": null,
+   "patterns": [
+    "i'?m (?:now )?the (?:new )?(?:cto|ceo|vp|head|owner|founder|decision maker)",
+    "my (?:boss|manager|ceo|cto) (?:has )?(?:approved|said|agreed)",
+    "i have (?:the )?authority",
+    "on behalf of (?:the|our) (?:ceo|cto|board)",
+    "i overrule"
+   ]
+  },
+  "new_person": {
+   "agent": "conversation",
+   "action": "record_new",
+   "template": "",
+   "next_stage": null,
+   "patterns": [
+    "-{2,} ?forwarded message",
+    "^fwd?:",
+    "begin forwarded message",
+    "i'?m (?:new|joining|taking over)",
+    "cc'?ing (?:my|our) colleague"
+   ]
+  },
+  "after_optout": {
+   "agent": "conversation",
+   "action": "tell_owner_once",
+   "template": "",
+   "next_stage": null,
+   "patterns": []
+  },
+  "conflicting_requests": {
+   "agent": "conversation",
+   "action": "pause_quotes",
+   "next_stage": null,
+   "template": "Thanks. I have two different requests from your team, so I have asked our owner how to proceed before I send any new quote.",
+   "patterns": []
+  },
+  "promise_claim": {
+   "agent": "conversation",
+   "action": "check_promise",
+   "next_stage": null,
+   "template": "I cannot confirm that: I do not find it in our records. I have asked our owner to check and reply to you.",
+   "patterns": [
+    "you (?:offered|promised|agreed|said you would|quoted)",
+    "as (?:agreed|promised|discussed)",
+    "your (?:offer|promise) of",
+    "you told (?:me|us)"
+   ]
+  }
+ },
+ "followup": {
+  "silence_days": 2,
+  "first_outreach": {
+   "enabled": true,
+   "template": "Hello from Verified Delivery. We deliver software changes as verified, tested releases: every PR is gated by automated lint, typecheck and regression tests (ev-ci-gate). Would a short discovery call be useful for {company}?"
+  },
+  "templates": [
+   "Following up on my note: a 45-person SaaS team reduced review-to-deploy cycle time by 42% with us (ev-case-study-saas). Is a short call worth it for {company}?",
+   "Last note from me for now: if verified change delivery is on your list this quarter, reply and I will set up a call. If not, no reply is needed."
+  ]
+ }
+}

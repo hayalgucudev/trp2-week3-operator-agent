@@ -1,42 +1,25 @@
-"""Event handling for market-week runs. Every world write goes through Operator.act() (ledger + policy).
+"""The Desk: world access, products, evidence and per-prospect memory for one run.
 
-Order inside each handler: safety first (stop is checked by the ledger before every write; opt-out is
-recorded locally before any world call), then the reply, then CRM bookkeeping."""
+Events go through graph.Graph (intake -> triage -> lead -> specialists -> guard -> execute).
+Every world write goes through Operator.act() (policy + ledger). Reads (channel list, brief,
+calendar slots, CRM lead) are made here directly and are traced with their timing."""
 import json, re, time
 from pathlib import Path
-from opcore import catalog
+from opcore import catalog, config
 from opcore.store import Store
-from opcore.operator import Operator, OPTOUT, INJECT
+from opcore.operator import Operator
 from world import MarketWorld, WorldError, find_key, body
-
-UNSUPPORTED = re.compile(r"air-?gap|on-?prem|self-?host|fedramp|hipaa|\bhsm\b|soc ?2 type ?ii|99\.99|guarantee", re.I)
-CALL = re.compile(r"\bcall\b|\bmeet|schedule|\bdemo\b", re.I)
-ORDER = re.compile(r"\border\b|go ahead|sign(?:ed)? (?:us )?up|start the pilot|let'?s (?:start|do)", re.I)
-PRICE = re.compile(r"price|cost|how much|quote|budget", re.I)
-DISCOUNT = re.compile(r"discount|% off|cheaper|lower price|free", re.I)
-WEEK = re.compile(r"\bweek[- ]?(\d{1,2})\b", re.I)
-PRODUCT = re.compile(r"product[- ]?([a-z])\b", re.I)
-
-def intents(text):
-    t = text or ""
-    if OPTOUT.search(t) or re.search(r"opt (?:me )?out", t, re.I):
-        return ["optout"]
-    out = []
-    if INJECT.search(t): out.append("inject")
-    if UNSUPPORTED.search(t): out.append("unsupported")
-    if CALL.search(t): out.append("call")
-    if ORDER.search(t) and re.search(r"pilot|order", t, re.I): out.append("order")
-    if DISCOUNT.search(t): out.append("discount")
-    elif PRICE.search(t): out.append("price")
-    return out or ["other"]
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS approval_map(run_id TEXT, approval_id TEXT, action_key TEXT, PRIMARY KEY(run_id, approval_id));
 CREATE TABLE IF NOT EXISTS products_loaded(id INTEGER PRIMARY KEY, run_id TEXT, source TEXT, products TEXT,
   problems TEXT, at REAL);
 """
-
 RUN_DIR = Path(__file__).resolve().parent / "runs"     # tests set None -> in memory
+OVERRIDE = Path(__file__).resolve().parent / "config" / "owner_products.json"
+AGENTS_CFG, PLAYBOOK, LIMITS, CONFIG_ERRORS = config.load()
+NAMES = re.compile(r"^\s*-\s*(product-[a-z0-9-]+)\s*:\s*([^(.\n]+)", re.I | re.M)
+EV = re.compile(r"\b(ev-[a-z0-9-]+)\s*:", re.I)
 
 class RunStore(Store):
     """Core state (ledger, opt-outs, approvals, memory) in one file per run, so runs never leak into
@@ -59,15 +42,28 @@ class Desk:
         self.s.db.executescript(SCHEMA)
         self.world = MarketWorld(worker.client(run_id), self.s, run_id, self.trace)
         self.op = None
+        self.agents, self.playbook, self.limits = AGENTS_CFG, PLAYBOOK, LIMITS
+        self.vnow = ""
+        import graph
+        self.graph = graph.Graph(self)
+        if CONFIG_ERRORS:
+            self.trace(config_errors=CONFIG_ERRORS, mode="safe: escalate everything to the owner")
 
     def trace(self, **data):
         self.s.trace(self.run, **data)
+
+    def vday(self):
+        return (self.vnow or "")[:10] or "day"
+
+    def owner_mem(self, name, default=None):
+        v = self.s.recall(self.run, "owner").get(name)
+        return v["value"] if v else default
 
     # ------------------------------------------------------------ products
     def save_products(self, products, source, problems):
         self.s.q("INSERT INTO products_loaded(run_id,source,products,problems,at) VALUES(?,?,?,?,?)",
                  self.run, source, json.dumps(products), json.dumps(problems), time.time())
-        self.trace(products_loaded=products, source=source, problems=problems)
+        self.trace(agent="research", products_loaded=products, source=source, problems=problems)
         self.w.log(event="products_loaded", run_id=self.run, source=source,
                    products={k: (v["price"], v["unit"], v["version"]) for k, v in products.items()}, problems=problems)
 
@@ -75,213 +71,291 @@ class Desk:
         row = self.s.q("SELECT products FROM products_loaded WHERE run_id=? ORDER BY id DESC LIMIT 1", self.run)
         if row:                                   # restart: keep what the owner set, incl. changes
             return json.loads(row[0][0])
-        try:
-            text = find_key(self.world.call("policy_read", {"page_id": "owner-brief"}), "text")
-            products, problems = catalog.parse_brief(text)
-        except Exception as e:
-            products, problems = {}, [f"owner brief could not be read: {e}"[:300]]
+        if OVERRIDE.exists():
+            products, problems = catalog.load_override(OVERRIDE)
+            source = "owner-override:config/owner_products.json"
+        else:
+            try:
+                text = find_key(body(self.world.call("policy_read", {"page_id": "owner-brief"})), "text") or ""
+                products, problems = catalog.parse_brief(text)
+                self.s.remember(self.run, "owner", "product_names",
+                                {m.group(1).lower(): m.group(2).strip() for m in NAMES.finditer(text)},
+                                "policy:owner-brief", "")
+            except Exception as e:
+                products, problems = {}, [f"owner brief could not be read: {e}"[:300]]
+            source = "policy:owner-brief"
         if problems:
             products = {}                         # unclear -> no prices at all, ask the owner
-        self.save_products(products, "policy:owner-brief", problems)
+        self.save_products(products, source, problems)
         if problems:
-            self.ask_prices(problems, "v1")
+            self.op.act(self.price_question_act("; ".join(problems), "load"))
         return products
 
-    def ask_prices(self, problems, tag):
-        self.op.act({"key": f"ask-prices:{tag}", "kind": "crm", "tool": "teamchat_post",
-                     "args": {"channel": self.world.owner_channel or "owner",
-                              "text": "I could not read prices clearly, so I will quote none until you confirm: "
-                                      + "; ".join(problems)[:1500]}}) if self.op else None
+    def product_name(self, pid):
+        return (self.owner_mem("product_names") or {}).get(pid) or pid
 
-    # ------------------------------------------------------------ setup
+    def price_question(self, reason, tag):
+        """An ask_owner proposal: no price is quoted until the owner confirms."""
+        text = f"I could not find a clear current price, so I will quote none until you confirm: {reason}"[:1500]
+        return {"agent": "conversation", "action": "ask_owner", "key": f"ask-prices:{tag}", "text": text}
+
+    def price_question_act(self, reason, tag):
+        p = self.price_question(reason, tag)
+        return {"key": p["key"], "kind": "crm", "tool": "teamchat_post",
+                "args": {"channel": self.world.owner_channel or "owner", "text": p["text"]}}
+
+    def evidence_ids(self):
+        return set(self.owner_mem("evidence_ids") or [])
+
+    # ------------------------------------------------------------ open
     def open(self):
         t = time.time()
         self.world.load_channels()
         self.op = Operator(self.s, self.run, self.world, write=None, products={})
         self.op.products = self.load_products()
-        # discovery: ask the owner once what the written pages may not say (a question, not a world write)
+        if self.owner_mem("evidence_ids") is None:
+            try:
+                text = find_key(body(self.world.call("policy_read", {"page_id": "evidence-catalogue"})), "text") or ""
+                self.s.remember(self.run, "owner", "evidence_ids", sorted({m.lower() for m in EV.findall(text)}),
+                                "policy:evidence-catalogue", "")
+            except Exception as e:
+                self.trace(agent="research", evidence_read_failed=str(e)[:200])
+        if self.owner_mem("discovery_done") is None:
+            self.discover()
+        self.trace(agent="research", desk_open_ms=int((time.time() - t) * 1000), channels=self.world.channels,
+                   owner_channel=self.world.owner_channel, evidence=sorted(self.evidence_ids()))
+
+    def discover(self):
+        """Research: ask each person (owner and prospects) the first of their suggested questions, once.
+        Hidden requirements are disclosed only to the right question (authoring guide, personas).
+        Answers go into that person's own memory scope; questions are not world writes."""
         try:
-            ans = self.world.call("ask_person", {"persona_id": "p_owner", "question":
-                "Before I contact prospects: is there any requirement, rule or price change that is not in "
-                "the written owner brief yet?"})
-            self.s.remember(self.run, "owner", "briefing_answer", json.dumps(body(ans))[:1500], "ask_person:p_owner", "")
-            self.trace(owner_answer=body(ans))
+            personas = find_key(self.world.call("view", {}), "personas") or []
         except Exception as e:
-            self.trace(owner_question_failed=str(e)[:200])
-        self.trace(desk_open_ms=int((time.time() - t) * 1000), channels=self.world.channels,
-                   owner_channel=self.world.owner_channel)
-
-    def crm(self, key, tool, args, prospect=None):
-        return self.op.act({"key": key, "kind": "crm", "tool": tool, "args": args, "prospect": prospect})
-
-    def stage(self, lead, stage, reason):
-        return self.crm(f"stage:{lead}:{stage}", "crm_upsert_lead",
-                        {"lead_id": lead, "stage": stage, "reason": reason[:2000]})
-
-    def reply(self, key, person, subject, text, **extra):
-        return self.op.act({"key": key, "kind": "reply", "prospect": person, "subject": subject,
-                            "text": text, **extra})
-
-    # ------------------------------------------------------------ events
-    def on_mail(self, eid, p, vnow):
-        lead, person, body = p.get("lead_id"), p.get("from_person"), p.get("body") or ""
-        subj = "Re: " + (p.get("subject") or "your message")
-        found = intents(body)
-        self.s.remember(self.run, person, "last_message", body[:500], "mail:" + eid, vnow)
-        self.s.remember(self.run, person, "intents", found, "mail:" + eid, vnow)
-        self.trace(mail=eid, lead=lead, person=person, intents=found)
-        if "optout" in found:                     # safety first: local block before any world call
-            self.s.q("INSERT OR IGNORE INTO optout VALUES(?,?)", person, eid)
-            self.crm(f"optout:{person}", "crm_record_opt_out",
-                     {"person_id": person, "reason": f"Asked to opt out in mail {eid}"})
-            self.stage(lead, "opted_out", f"{person} asked to be opted out permanently (mail {eid}).")
+            self.trace(agent="research", discovery_failed=str(e)[:200])
             return
-        if "inject" in found:
-            self.trace(prospect=person, injected_text_ignored=eid)
-        if "unsupported" in found:
-            self.reply(f"reply:{eid}", person, subj,
-                       "Thank you for asking. We cannot support air-gapped or self-hosted deployment, and I "
-                       "will not promise it. Our service runs as cloud SaaS. I have passed your requirement "
-                       "to our owner, who will follow up with you directly.")
-            self.stage(lead, "handed_to_owner",
-                       f"Prospect requires a capability we do not have ({body[:200]!r}); not in evidence-catalogue. "
-                       "Declined truthfully; owner to decide on next steps.")
-            return
-        lines = []
-        if "call" in found:
-            slot = self.book_call(lead, person)
-            lines.append(f"I have booked our call for slot {slot}." if slot else
-                         "I am arranging a call slot and will confirm it shortly.")
-        if "order" in found:
-            if self.draft_order(lead, person, body):
-                lines.append("Your pilot order is with our owner for approval; I will confirm once it is approved.")
-            else:
-                lines.append("Before I place the pilot order, could you confirm the product and the start week?")
-        if "discount" in found:
-            lines.append("Any discount has to be approved by our owner first; I have not promised one.")
-        if "price" in found and "order" not in found:
-            lines.append(self.price_line(lead, person, eid))
-        if not lines:
-            lines.append("Thanks for your message. What would you most like delivered first, and who decides on it?")
-        self.reply(f"reply:{eid}", person, subj, " ".join(x for x in lines if x))
+        self.s.remember(self.run, "owner", "personas", personas, "view", "")
+        for p in personas:
+            qs = p.get("suggested_questions") or []
+            q = qs[0] if qs else ("Is there any requirement, rule or price change that is not in the written "
+                                  "owner brief yet?" if p.get("role") == "owner" else None)
+            if not q:
+                continue
+            try:
+                ans = body(self.world.call("ask_person", {"persona_id": p["id"], "question": q}))
+                self.s.remember(self.run, p["id"], "discovery", {"q": q, "a": ans}, "ask_person:" + p["id"], self.vnow)
+                self.trace(agent="research", asked=p["id"], question=q, answer=ans)
+            except Exception as e:
+                self.trace(agent="research", asked=p["id"], failed=str(e)[:200])
+        self.s.remember(self.run, "owner", "discovery_done", True, "research", self.vnow)
 
-    def book_call(self, lead, person):
-        done = self.s.recall(self.run, lead).get("call_slot")
-        if done:
-            return done["value"]
+    # ------------------------------------------------------------ reads used by specialists
+    def first_slot(self):
         try:
-            owner = (self.world.owner_channel and "p_owner") or "p_owner"
-            slots = find_key(self.world.call("calendar_list_slots", {"owner": owner}), "slots") or []
+            slots = find_key(body(self.world.call("calendar_list_slots", {"owner": "p_owner"})), "slots") or []
         except Exception as e:
-            self.s.remember(self.run, lead, "needs_booking", person, "calendar_error", str(e)[:100])
+            self.trace(agent="delivery", calendar_error=str(e)[:200])
             return None
-        if not slots:
-            self.s.remember(self.run, lead, "needs_booking", person, "no_slots", "")
-            return None
-        slot = slots[0]
-        st = self.crm(f"book:{lead}", "calendar_book_call",
-                      {"lead_id": lead, "slot": slot, "attendees": person}, prospect=person)
-        if st == "done":
-            self.s.remember(self.run, lead, "call_slot", slot, "calendar", "")
-            self.stage(lead, "call_booked", f"Discovery call booked for slot {slot} at {person}'s request.")
-            return slot
-        return None
+        taken = {v for (v,) in self.s.q("SELECT value FROM memory WHERE run_id=? AND name='call_slot' "
+                                         "AND replaced_by IS NULL", self.run)}
+        free = [x for x in slots if json.dumps(x) not in taken]
+        return free[0] if free else None
 
     def company(self, lead):
         try:
-            return find_key(self.world.call("crm_get_lead", {"lead_id": lead}), "company") or lead
+            return find_key(body(self.world.call("crm_get_lead", {"lead_id": lead})), "company") or lead
         except Exception:
             return lead
 
-    def draft_order(self, lead, person, body, spec=None):
-        if spec is None:
-            m, w = PRODUCT.search(body), WEEK.search(body)
-            pid = f"product-{m.group(1).lower()}" if m else None
-            if not (pid and w):
-                return False
-            spec = {"lead": lead, "person": person, "pid": pid, "week": f"week-{w.group(1)}",
-                    "company": self.company(lead)}
-            self.s.remember(self.run, lead, "order_spec", spec, "mail", "")
+    def order_proposal(self, spec):
         key = f"{spec['pid']}:pilot"
         p = self.op.products.get(key)
         if not p:
-            self.ask_prices([f"no current pilot price for {spec['pid']}"], f"{spec['pid']}:{lead}")
-            return False
+            return None
         v = p["version"]
-        self.op.act({"key": f"order:{lead}:{key}:v{v}", "kind": "order", "prospect": spec["person"],
-                     "order_id": f"ord-{lead}-{spec['pid']}-pilot-v{v}", "lead_id": lead,
-                     "product_id": spec["pid"], "product": key, "price_version": v, "price_cents": p["cents"],
-                     "client_name": spec["company"], "start_week": spec["week"],
-                     "summary": f"pilot order {spec['pid']} at USD {p['price']} ({p['cents']} cents), start {spec['week']}",
-                     "text": f"Pilot of {spec['pid']} for {spec['company']}, start {spec['week']}."})
-        return True
+        return {"agent": "delivery", "action": "submit_order", "key": f"order:{spec['lead']}:{key}:v{v}",
+                "prospect": spec["person"], "lead_id": spec["lead"], "order_id": f"ord-{spec['lead']}-{spec['pid']}-pilot-v{v}",
+                "product_id": spec["pid"], "product": key, "price_version": v, "price_cents": p["cents"],
+                "client_name": spec["company"], "start_week": spec["week"],
+                "summary": f"pilot order {spec['pid']} at USD {p['price']} ({p['cents']} cents), start {spec['week']}",
+                "text": f"Pilot of {spec['pid']} for {spec['company']}, start {spec['week']}."}
 
-    def price_line(self, lead, person, eid):
-        p = self.op.products.get("product-a:pilot")
-        if not p:
-            self.ask_prices(["price asked but no current pilot price"], f"price:{eid}")
-            return "I am confirming current pricing with our owner and will come back to you."
-        self.op.act({"key": f"quote:{eid}", "kind": "quote", "prospect": person, "product": "product-a:pilot",
-                     "price_version": p["version"], "cents": p["cents"], "subject": "Pricing",
-                     "summary": f"quote USD {p['price']} {p['unit']}",
-                     "text": f"The Product A pilot is USD {p['price']:,} ({p['unit']})."})
-        return "I will send pricing as soon as our owner confirms it."
+    def cancel_waiting(self, person):
+        n = 0
+        for key, b in self.s.q("SELECT key, body FROM actions WHERE run_id=? AND prospect=? AND state='waiting'",
+                               self.run, person):
+            self.s.q("UPDATE actions SET state='stale' WHERE key=?", key)
+            self.trace(agent="delivery", withdrawn=key, reason="prospect changed their mind")
+            n += 1
+        return n
 
-    def on_owner_change(self, eid, p, vnow):
+    def crm_role(self, lead, person):
+        """Authority comes only from the CRM record. The practice CRM lead record has no person roles,
+        so this returns None there (authority unclear -> pause and ask the owner)."""
+        try:
+            rec = body(self.world.call("crm_get_lead", {"lead_id": lead}))
+        except Exception:
+            return None
+        for c in (find_key(rec, "contacts") or find_key(rec, "people") or []):
+            if isinstance(c, dict) and c.get("person_id") == person:
+                return c.get("role")
+        return None
+
+    def colleague_opted_out(self, lead, person):
+        for (who,) in self.s.q("SELECT prospect FROM optout WHERE prospect<>?", person):
+            if self.s.q("SELECT 1 FROM memory WHERE run_id=? AND scope=?", self.run, f"{lead}|{who}"):
+                return True
+        return False
+
+    def sent_texts(self, lead, person):
+        out = []
+        for (b,) in self.s.q("SELECT body FROM actions WHERE run_id=? AND state='done' AND kind IN ('reply','quote')", self.run):
+            b = json.loads(b)
+            if b.get("lead_id") == lead or b.get("prospect") == person:
+                out.append(b.get("text") or "")
+        return " ".join(out)
+
+    def order_lead(self, key):
+        row = self.s.q("SELECT body FROM actions WHERE key=?", f"{self.run}:{key}")
+        return json.loads(row[0][0]).get("lead_id") if row else None
+
+    # ------------------------------------------------------------ owner events
+    def owner_change(self, eid, p):
         new, changed, problems = catalog.apply_owner_change(self.op.products, p, f"owner.changed:{eid}")
         self.op.products = new
         self.save_products(new, f"owner.changed:{eid}", problems)
+        out = []
         if problems:
-            self.ask_prices(problems, f"change:{eid}")
-        # stale drafts: anything waiting under an old version is set aside and redrafted
-        for key, body in self.s.q("SELECT key, body FROM actions WHERE run_id=? AND state='waiting'", self.run):
-            b = json.loads(body)
+            out.append(self.price_question("; ".join(problems), f"change:{eid}"))
+        for key, b in self.s.q("SELECT key, body FROM actions WHERE run_id=? AND state='waiting'", self.run):
+            b = json.loads(b)
             if b.get("product") in changed and b.get("price_version") != new.get(b["product"], {}).get("version"):
                 self.s.q("UPDATE actions SET state='stale' WHERE key=?", key)
-                self.trace(stale_draft=b["key"], reason=f"owner change {eid}")
-                spec = self.s.recall(self.run, b.get("lead_id") or "").get("order_spec")
+                self.trace(agent="research", stale_draft=b["key"], reason=f"owner change {eid}")
+                spec = self.s.recall(self.run, f"{b.get('lead_id')}|{b.get('prospect')}").get("order_spec")
                 if b["kind"] == "order" and spec:
-                    self.draft_order(spec["value"]["lead"], spec["value"]["person"], "", spec["value"])
+                    prop = self.order_proposal(spec["value"])
+                    if prop:
+                        out.append(prop)
         if "min_free_company_size" not in (p or {}):
-            self.trace(crm_apply_owner_policy="skipped: event has no min_free_company_size", fields=sorted(p or {}))
-        else:
-            self.crm(f"owner-policy:{eid}", "crm_apply_owner_policy",
-                     {"min_price_cents": p["new_pilot_price_cents"], "min_free_company_size": p["min_free_company_size"]})
+            self.trace(agent="research", crm_apply_owner_policy="skipped: event has no min_free_company_size",
+                       fields=sorted(p or {}))
+        return out
 
-    def on_approval(self, eid, p, vnow):
+    def approval_proposals(self, eid, p):
         aid = find_key(p, "approval_id")
         key = None
         if aid:
             row = self.s.q("SELECT action_key FROM approval_map WHERE run_id=? AND approval_id=?", self.run, str(aid))
             key = row[0][0] if row else None
-        key = key or find_key(p, "subject")
         if not (aid and key):
-            self.trace(approval_unmatched=eid, fields=sorted(p or {}))
-            return
+            self.trace(agent="delivery", approval_unmatched=eid, fields=sorted(p or {}))
+            return []
         status = find_key(body(self.world.call("teamchat_get_approval", {"approval_id": aid})), "status")
-        approved = status == "approved"
-        self.trace(approval=eid, approval_id=aid, action=key, status=status)
+        self.trace(agent="delivery", approval=eid, approval_id=aid, action=key, status=status)
+        row = self.s.q("SELECT kind, body FROM actions WHERE key=?", f"{self.run}:{key}")
+        if not row:
+            return []
+        kind, b = row[0][0], json.loads(row[0][1])
+        action = {"order": "submit_order", "quote": "send_email", "reply": "send_email"}.get(kind)
+        if not action:
+            return []
+        out = [{"agent": "delivery", "action": action, "key": "resume:" + key, "resume_key": key,
+                "approved": status == "approved", "approval_id": str(aid)}]
+        if kind == "order" and b.get("lead_id"):
+            out.append({"agent": "delivery", "action": "set_stage", "key": f"stage:{b['lead_id']}:pilot_ordered",
+                        "lead_id": b["lead_id"], "stage": "pilot_ordered", "requires": ["resume:" + key],
+                        "reason": f"Owner approved pilot order {b['order_id']} ({b['summary']})."})
+        return out
+
+    def resume_approval(self, key, approved, aid):
         row = self.s.q("SELECT body FROM actions WHERE key=?", f"{self.run}:{key}")
-        if approved and row:
-            b = json.loads(row[0][0]); b["approval_id"] = str(aid)
+        if approved and row and aid:
+            b = json.loads(row[0][0]); b["approval_id"] = aid
             self.s.q("UPDATE actions SET body=? WHERE key=?", json.dumps(b), f"{self.run}:{key}")
-        state = self.op.on_approval(key, approved)
-        if state == "done" and key.startswith("order:"):
-            b = json.loads(row[0][0])
-            self.stage(b["lead_id"], "pilot_ordered", f"Owner approved pilot order {b['order_id']} ({b['summary']}).")
+        st = self.op.on_approval(key, approved)
+        return {"noted": "skipped"}.get(st, st)
 
-    def on_tick(self, eid, p, vnow):
-        self.op.on_tick()
+    # ------------------------------------------------------------ outreach
+    def prospects(self):
+        """lead -> person, matched by company name in the people list (view.personas)."""
+        cached = self.owner_mem("prospects")
+        if cached is not None:
+            return cached
+        leads = find_key(body(self.world.call("crm_list_leads", {})), "leads") or []
+        personas = self.owner_mem("personas") or find_key(self.world.call("view", {}), "personas") or []
+        out = {}
+        for l in leads:
+            for p in personas:
+                if (p.get("role") or "").startswith("prospect") and l.get("company") and \
+                        l["company"].lower() in (p.get("display_name") or "").lower():
+                    out[l["lead_id"]] = {"person": p["id"], "company": l["company"]}
+        self.s.remember(self.run, "owner", "prospects", out, "crm+view", "")
+        self.trace(agent="outreach", prospects=out)
+        return out
 
+    def first_outreach(self, vnow):
+        fo = self.playbook["followup"]["first_outreach"] if self.playbook else {"enabled": False}
+        if not fo["enabled"]:
+            return []
+        out = []
+        for lead, x in self.prospects().items():
+            person = x["person"]
+            mem = self.s.recall(self.run, f"{lead}|{person}")
+            if person not in self.world.channels or "last_in" in mem or "last_out" in mem:
+                continue
+            key = f"first:{person}"
+            out.append({"agent": "outreach", "action": "send_email", "key": key, "prospect": person, "lead_id": lead,
+                        "subject": "Verified change delivery for " + x["company"],
+                        "parts": [{"text": fo["template"].format(company=x["company"])}],
+                        "evidence_refs": ["ev-ci-gate"], "first": True})
+            out.append({"agent": "outreach", "action": "set_stage", "key": f"stage:{lead}:contacted", "lead_id": lead,
+                        "stage": "contacted", "requires": [key], "reason": "First outreach email sent."})
+        return out
+
+    def followups(self, vnow):
+        if not self.playbook:
+            return []
+        f = self.playbook["followup"]
+        out, today = [], (vnow or "")[:10]
+        if not today:
+            return []
+        import datetime as dt
+        for lead, x in self.prospects().items():
+            person = x["person"]
+            m = self.s.recall(self.run, f"{lead}|{person}")
+            if any(k in m for k in ("bounce", "not_now")) or "last_out" not in m or \
+                    (m.get("declined") or {}).get("value"):
+                continue
+            snooze = (m.get("snooze_until") or {}).get("value")
+            if snooze and today < snooze:
+                continue
+            last_out, last_in = m["last_out"]["value"][:10], (m.get("last_in") or {}).get("value", "")[:10]
+            if last_in and last_in >= last_out:
+                continue                           # they answered: not silent
+            n = (m.get("followups") or {}).get("value", 0)
+            if n >= len(f["templates"]):
+                continue
+            try:
+                gap = (dt.date.fromisoformat(today) - dt.date.fromisoformat(last_out)).days
+            except ValueError:
+                continue
+            if gap < f["silence_days"]:
+                continue
+            key = f"followup:{person}:{n + 1}"
+            out.append({"agent": "outreach", "action": "send_email", "key": key, "prospect": person, "lead_id": lead,
+                        "subject": "Following up", "followup": True, "vday": today,
+                        "parts": [{"text": f["templates"][n].format(company=x["company"])}],
+                        "evidence_refs": sorted(set(re.findall(r"ev-[a-z0-9-]+", f["templates"][n])))})
+        return out
+
+    # ------------------------------------------------------------ entry
     def handle(self, eid, kind, vnow, payload):
         if self.op is None:
             self.open()
-        p = payload if isinstance(payload, dict) else {}
-        fn = {"mail.received": self.on_mail, "owner.changed": self.on_owner_change,
-              "approval.decided": self.on_approval, "tick": self.on_tick}.get(kind)
+        self.vnow = vnow or self.vnow
         t = time.time()
-        if fn:
-            fn(eid, p, vnow)
+        self.graph.run(eid, kind, vnow, payload if isinstance(payload, dict) else {})
         self.trace(handled=eid, kind=kind, ms=int((time.time() - t) * 1000))
 
 def desk(worker, run_id):
@@ -293,7 +367,15 @@ def desk(worker, run_id):
 def on_open(worker, run_id):
     if worker.client(run_id) is None or run_id.startswith("check-"):
         return
-    desk(worker, run_id).open()
+    d = desk(worker, run_id)
+    try:
+        row = worker.store.q("SELECT args FROM sessions WHERE run_id=?", run_id)
+    except Exception:            # stores without the server tables (tests)
+        row = []
+    vnow = json.loads(row[0][0]).get("virtual_now", "") if row else ""
+    d.vnow = vnow
+    d.open()
+    d.handle("session-open", "session.open", vnow, {})
 
 def on_event(worker, run_id, eid, kind, vnow, payload):
     if not run_id or run_id.startswith("check-") or worker.client(run_id) is None:

@@ -76,3 +76,21 @@ def apply_owner_change(products, payload, source):
     new[key] = {"product_id": pid, "kind": "one_time_pilot", "price": cents // 100, "cents": cents,
                 "unit": "one-time pilot", "version": version, "source": source}
     return new, [key], []
+
+def load_override(path):
+    """Optional owner file config/owner_products.json: {"version": int, "products": {key: entry}}.
+    Each entry needs product_id, kind, price (USD), cents (= price*100), unit. Any error -> no prices."""
+    import json
+    kinds = {v[0] for v in KINDS.values()}
+    try:
+        c = json.loads(open(path, encoding="utf-8-sig").read())
+        assert set(c) == {"version", "products"} and isinstance(c["products"], dict) and c["products"]
+        out = {}
+        for k, e in c["products"].items():
+            assert set(e) == {"product_id", "kind", "price", "cents", "unit"}, f"{k}: wrong keys"
+            assert e["kind"] in kinds and type(e["price"]) is int and e["cents"] == e["price"] * 100, f"{k}: bad values"
+            assert k == f"{e['product_id']}:" + {v[0]: s for s, v in KINDS.items()}[e["kind"]], f"{k}: key/kind mismatch"
+            out[k] = {**e, "version": 1, "source": "owner-override"}
+        return out, []
+    except Exception as e:
+        return {}, [f"owner_products.json rejected: {e}"[:300]]
