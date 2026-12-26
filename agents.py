@@ -222,6 +222,8 @@ class Desk:
                 out[v["source"]] = v["value"]
         return out
 
+    ASK_WORKERS = 2
+
     def discover(self):
         """Research: ask each person (owner side and prospects) their first suggested question, and ask
         the owner's people the rules question (autonomy.rules_question), once, all in parallel (each call
@@ -245,10 +247,14 @@ class Desk:
         def ask(item):
             p, q, why = item
             try:
-                return item, body(self.world.call("ask_person", {"persona_id": p["id"], "question": q})), None
+                ask = getattr(self.world, "ask", None)
+                res = ask(p["id"], q) if ask else self.world.call("ask_person", {"persona_id": p["id"], "question": q})
+                return item, body(res), None
             except Exception as e:
                 return item, None, e
-        with ThreadPoolExecutor(max_workers=6) as ex:
+        # 2 at a time: the world answers one call at a time per run, and 6 parallel asks (each 20-30 s)
+        # made ordinary CRM calls wait past their timeout (run 01a2b061: crm_list_leads lost 4 times)
+        with ThreadPoolExecutor(max_workers=self.ASK_WORKERS) as ex:
             got = list(ex.map(ask, asks))
         for (p, q, why), ans, err in got:
             if err is not None:
@@ -285,6 +291,20 @@ class Desk:
         free = [x for x in slots if json.dumps(x) not in taken]
         return free[0] if free else None
 
+    def lead_size(self, lead):
+        """Company size from the CRM lead record (None when the record has none)."""
+        m = self.s.recall(self.run, "owner").get(f"size:{lead}")
+        if m is not None:
+            return m["value"]
+        try:
+            size = find_key(body(self.world.call("crm_get_lead", {"lead_id": lead})), "size")
+        except Exception:
+            return None
+        size = size if isinstance(size, int) else None
+        if size is not None:
+            self.s.remember(self.run, "owner", f"size:{lead}", size, "crm_get_lead", self.vnow)
+        return size
+
     def company(self, lead):
         try:
             return find_key(body(self.world.call("crm_get_lead", {"lead_id": lead})), "company") or lead
@@ -300,7 +320,7 @@ class Desk:
         return {"agent": "delivery", "action": "submit_order", "key": f"order:{spec['lead']}:{key}:v{v}",
                 "prospect": spec["person"], "lead_id": spec["lead"], "order_id": f"ord-{spec['lead']}-{spec['pid']}-pilot-v{v}",
                 "product_id": spec["pid"], "product": key, "price_version": v, "price_cents": p["cents"],
-                "client_name": spec["company"], "start_week": spec["week"],
+                "client_name": spec["company"], "start_week": spec["week"], "accepted_cents": spec.get("accepted_cents"),
                 "summary": f"pilot order {spec['pid']} at USD {p['price']} ({p['cents']} cents), start {spec['week']}",
                 "text": f"Pilot of {spec['pid']} for {spec['company']}, start {spec['week']}."}
 
@@ -384,6 +404,7 @@ class Desk:
             return []
         status = find_key(body(self.world.call("teamchat_get_approval", {"approval_id": aid})), "status")
         self.trace(agent="delivery", approval=eid, approval_id=aid, action=key, status=status)
+        self.note_owner_answer(p)
         row = self.s.q("SELECT kind, body FROM actions WHERE key=?", f"{self.run}:{key}")
         if not row:
             return []
@@ -391,6 +412,8 @@ class Desk:
         action = {"order": "submit_order", "quote": "send_email", "reply": "send_email"}.get(kind)
         if not action:
             return []
+        if kind == "order" and status != "approved":
+            return self.after_refused_order(key, b, p)
         out = [{"agent": "delivery", "action": action, "key": "resume:" + key, "resume_key": key,
                 "approved": status == "approved", "approval_id": str(aid)}]
         if kind == "order" and b.get("lead_id"):
@@ -414,6 +437,48 @@ class Desk:
         return [{"agent": "delivery", "action": "send_email", "key": f"order-news:{key}:{'ok' if approved else 'no'}",
                  "prospect": b["prospect"], "lead_id": b.get("lead_id"), "subject": "Your pilot order",
                  "parts": [part], "closes": [key], "requires": list(requires) if approved else []}]
+
+    def note_owner_answer(self, p):
+        """The owner's note on an approval decision is the owner's own answer in this run (R6 condition 4).
+        Stored like a discovery answer; an earlier 'approval' stance is never overwritten."""
+        by, note = find_key(p, "by"), find_key(p, "note")
+        personas = {x["id"]: x for x in (self.owner_mem("personas") or [])}
+        if not (by and note and by in personas and self.owner_side(personas[by])):
+            return
+        st = autonomy.stance(str(note))
+        cur = (self.s.recall(self.run, "owner").get(f"order_stance:{by}:rules") or {}).get("value")
+        if st != "unclear" and cur != "approval":
+            self.s.remember(self.run, "owner", f"order_stance:{by}:rules", st, f"approval_note:{by}", self.vnow)
+        self.s.remember(self.run, "owner", f"owner_rule:{by}:approval_note", str(note)[:1000], f"approval_note:{by}", self.vnow)
+        self.trace(agent="delivery", owner_note_stance=st, by=by)
+
+    def after_refused_order(self, key, b, p):
+        """The owner refused a pilot order. The refusal note is the owner's answer (note_owner_answer). If
+        every R6 condition now holds, the order goes (graph.act re-checks it just before sending).
+        Otherwise the deal is handed to the owner with the concrete reasons, and the prospect is told
+        honestly that the owner will follow up (no price in that mail)."""
+        fields = ("key", "prospect", "order_id", "lead_id", "product_id", "product", "price_version", "price_cents",
+                  "client_name", "start_week", "summary", "text", "accepted_cents")
+        prop = {"agent": "delivery", "action": "submit_order", **{k: b.get(k) for k in fields}}
+        delegated, ex = self.graph.order_check(prop, {})
+        lead, who = b.get("lead_id"), b.get("prospect")
+        self.trace(agent="delivery", refused_order=key, recheck_exceptions=ex)
+        if delegated and ex == []:
+            return [prop, {"agent": "delivery", "action": "set_stage", "key": f"stage:{lead}:pilot_ordered",
+                           "lead_id": lead, "stage": "pilot_ordered", "requires": [b["key"]],
+                           "reason": f"Pilot order {b.get('order_id')} sent: the owner said orders at the price in "
+                                     f"force need no approval and every R6 check passed ({b.get('summary')})."}]
+        out = [{"agent": "delivery", "action": "set_stage", "key": f"stage:{lead}:handed_to_owner", "lead_id": lead,
+                "stage": "handed_to_owner",
+                "reason": (f"Pilot order {b.get('order_id')} ({b.get('summary')}) was not approved by the owner and "
+                           "cannot go ahead without them: " + "; ".join(ex))[:2000]}]
+        if who and who in self.world.channels:
+            out.append({"agent": "delivery", "action": "send_email", "key": f"handoff-note:{key}", "prospect": who,
+                        "lead_id": lead, "subject": "Your pilot order",
+                        "parts": [{"text": "Thank you for confirming. Before this pilot order can go ahead, our owner "
+                                           "needs to review it, so I have passed it to them with the details. They will "
+                                           "contact you directly."}]})
+        return out
 
     def resume_approval(self, key, approved, aid):
         row = self.s.q("SELECT body FROM actions WHERE key=?", f"{self.run}:{key}")

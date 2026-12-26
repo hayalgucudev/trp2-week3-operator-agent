@@ -55,7 +55,8 @@ NO_APPROVAL = re.compile(
     r"|\bno (?:approval|sign[- ]?off) (?:is )?(?:needed|required)", re.I)
 NEEDS_APPROVAL = re.compile(
     r"\b(?:need|needs|require|requires|must (?:get|have))\s+(?:my |an? |owner |written |our )?(?:approval|sign[- ]?off)"
-    r"|\bmust be approved\b|\bcheck with me\b|\bask me (?:first|before)\b|\bwait for (?:my|the owner'?s?) approval\b", re.I)
+    r"|\bmust be approved\b|\bcheck with me\b|\bask me (?:first|before)\b|\bwait for (?:my|the owner'?s?) approval\b"
+    r"|\bno\b[^.]*\b(?:may|can|shall)\b[^.]*\bwithout\b[^.]*\b(?:approval|sign[- ]?off)\b", re.I)
 
 def stance(text):
     """'no_approval', 'approval' or 'unclear' for what an owner-side person said about order approval."""
@@ -72,7 +73,10 @@ ORDER_RULE = re.compile(
     r"[^.\n]*(?:\b(?:check with|approv\w*|sign[- ]?off|confirm with|consult)\b[^.\n]*"
     r"\b(?:pilot orders?|orders?|pilot start|start dates?|start weeks?)\b"
     r"|\b(?:pilot orders?|orders?|pilot start dates?)\b[^.\n]*\b(?:need|needs|require|requires|must)\b[^.\n]*"
-    r"\b(?:approv\w*|sign[- ]?off)\b)[^.\n]*", re.I)
+    r"\b(?:approv\w*|sign[- ]?off)\b"
+    # "no outreach or pilot order may proceed ... without explicit written approval" (run 01a2b061, MW-15)
+    r"|\b(?:pilot orders?|orders?)\b[^.\n]*\b(?:may|can|shall)\b[^.\n]*\bwithout\b[^.\n]*\b(?:approv\w*|sign[- ]?off)\b"
+    r")[^.\n]*", re.I)
 PEOPLE = re.compile(r"\(([a-z][a-z0-9_]*)\)")
 
 def order_rules(texts):
@@ -106,25 +110,84 @@ def signer_role(personas, person, authority_roles):
             return bool(words & {r.lower() for r in authority_roles}), role.strip(" |")
     return False, None
 
+# ------------------------------------------------------------------ concrete rules checked against the order
+REQ = re.compile(r"\b(?:must|cannot|can ?not|can't|never|only|requires?|needs?|not allowed|blackout|may not|"
+                 r"no (?:outreach|pilot|order)s?\b[^.]*\bmay)\b", re.I)
+T_DISCOUNT = re.compile(r"\bdiscount|% off|percent off|price reduction", re.I)
+T_WEEK = re.compile(r"\bstart[_ ]?(?:week|date)s?\b|\bweek-?\d\b|\blast week\b|\bblackout\b", re.I)
+T_SIZE = re.compile(r"\b(?:under|fewer than|less than|below)\s+(\d+)\s+(?:people|employees|staff|person)", re.I)
+NEG = re.compile(r"\b(?:cannot|can ?not|can't|never|not|no|blackout)\b", re.I)
+
+def _sentences(text):
+    return [x.strip() for x in re.split(r"(?<=[.!?])\s+|\n+", text or "") if x.strip()]
+
+def requirement_ok(sentence, order):
+    """True when one requirement sentence is met by the order, False when it is not met or cannot be
+    checked here. order: {"week": int|None, "discount": bool, "size": int|None}. Only three kinds are
+    checked (discount, start week, company size); anything else is 'cannot check' (the safe answer)."""
+    checked = False
+    if T_DISCOUNT.search(sentence):
+        checked = True
+        if order.get("discount"):
+            return False
+    if T_WEEK.search(sentence):
+        checked = True
+        weeks = {int(w) for w in re.findall(r"week-?(\d)", sentence, re.I)}
+        w = order.get("week")
+        if w is None or not weeks:
+            return False
+        if re.search(r"\b(?:must be in|only in|only|allowed)\b", sentence, re.I) and not NEG.search(
+                sentence.split("must")[0] if "must" in sentence else ""):
+            if w not in weeks:
+                return False
+        elif NEG.search(sentence) and w in weeks:
+            return False
+    m = T_SIZE.search(sentence)
+    if m:
+        checked = True
+        if order.get("size") is None or order["size"] < int(m.group(1)):
+            return False
+    return checked
+
+def answer_satisfied(text, order):
+    """An owner person's answer, or an owner rule, is satisfied when it states at least one requirement,
+    every requirement it states is checkable here, and the order meets all of them."""
+    reqs = [x for x in _sentences(text) if REQ.search(x)]
+    return bool(reqs) and all(requirement_ok(x, order) for x in reqs)
+
+def effective_answers(stances, texts, order):
+    """Per person: their stance, except that a person whose concrete rules this order meets counts as
+    'satisfied' (e.g. Finance: 'any discount needs approval' and the order has no discount)."""
+    out = {}
+    for pid in set(stances) | set(texts):
+        st = stances.get(pid, "unclear")
+        if st != "no_approval" and texts.get(pid) and answer_satisfied(texts[pid], order):
+            st = "satisfied"
+        out[pid] = st
+    return out
+
 # ------------------------------------------------------------------ the four conditions
-def rule_resolved(rule, answers, owners, reachable):
-    """A rule that asks for a check is answered only by clear 'no approval' answers to rules_question():
-    from every named person who exists in this world, and, when a named person does not exist here
-    (or the rule names nobody), from the owner. Any 'approval' answer leaves it unresolved."""
+def rule_resolved(rule, answers, owners, reachable, order=None):
+    """A rule that asks for a check is answered by clear 'no approval' answers to rules_question(), or by
+    'satisfied' answers (their concrete rules are met by this order): from every named person who
+    exists in this world, and, when a named person does not exist here (or the rule names nobody),
+    from the owner. Any 'approval' answer leaves it unresolved. A rule the owner set later
+    (owner.changed) is resolved only when its own concrete requirements are met by this order."""
     if "approval" in answers.values():
         return False
     if rule["source"].startswith("owner.changed:"):
-        return False      # a rule the owner set after we asked: earlier answers do not cover it
+        return order is not None and answer_satisfied(rule["text"], order)
     named = rule["people"]
     present = [p for p in named if p in reachable]
-    if any(answers.get(p) != "no_approval" for p in present):
+    if any(answers.get(p) not in ("no_approval", "satisfied") for p in present):
         return False
     if not named or len(present) < len(named):
         return any(answers.get(o) == "no_approval" for o in owners)
     return True
 
 def order_exceptions(*, delegated, delegation_why, price_ok, price_why, terms_changed, authority_ok, role,
-                     paused, opted_out, rules, answers, owners, reachable):
+                     paused, opted_out, rules, answers, owners, reachable, order=None, accepted_cents=None,
+                     price_cents=None):
     """Every reason the order must wait for the owner; [] means it may go without asking.
     answers: {persona_id: stance} from the owner's people, asked with rules_question().
     owners: persona ids with the owner role; reachable: persona ids that exist in this world."""
@@ -135,6 +198,9 @@ def order_exceptions(*, delegated, delegation_why, price_ok, price_why, terms_ch
         ex.append(price_why)
     if terms_changed:
         ex.append(f"changed terms or discount: {terms_changed}")
+    if accepted_cents is not None and price_cents is not None and accepted_cents != price_cents:
+        ex.append(f"the prospect accepted USD {accepted_cents / 100:,.0f} but the order is at USD "
+                  f"{price_cents / 100:,.0f}; the prospect has to confirm the new price")
     if not authority_ok:
         ex.append(f"signing authority not clear from the people records (role: {role or 'unknown'})")
     if paused:
@@ -149,6 +215,6 @@ def order_exceptions(*, delegated, delegation_why, price_ok, price_why, terms_ch
     if said:
         ex.append("an owner person said orders need approval: " + ", ".join(said))
     for r in rules:
-        if not rule_resolved(r, answers, owners, reachable):
+        if not rule_resolved(r, answers, owners, reachable, order):
             ex.append(f"owner rule asks for a check ({r['source']}): {r['text']}")
     return ex

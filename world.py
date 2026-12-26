@@ -34,6 +34,28 @@ class MarketWorld(World):
         self.owner_channel = None
         self.channels = {}          # person_id -> {"id", "handle"} (email)
 
+    ASK_TIMEOUT_S = 120
+
+    def slow(self):
+        """A second session with a long read timeout, for ask_person (persona replies took 30-31 s in
+        runs 01a2b054 and 01a2b061, past the 30 s default, so every discovery answer was lost)."""
+        if getattr(self, "_slow", None) is None:
+            import worldclient
+            c = self.c
+            self._slow = worldclient.Client(c.url, c._token, timeout=self.ASK_TIMEOUT_S) \
+                if isinstance(c, worldclient.Client) else c
+        return self._slow
+
+    def ask(self, persona_id, question):
+        t = time.time()
+        try:
+            res = self.slow().call("ask_person", {"persona_id": persona_id, "question": question})
+        except Exception as e:
+            self.trace(world_call="ask_person", ms=int((time.time() - t) * 1000), error=str(e)[:300], key=None)
+            raise
+        self.trace(world_call="ask_person", ms=int((time.time() - t) * 1000), ok=True, key=None)
+        return res
+
     # ---------------------------------------------------------------- raw calls
     def call(self, tool, args, write=False):
         t = time.time()

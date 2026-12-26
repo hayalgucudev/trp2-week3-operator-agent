@@ -8,7 +8,7 @@ STALE = (http.client.RemoteDisconnected, ConnectionResetError, BrokenPipeError, 
 
 
 class Client:
-    def __init__(self, url, token, timeout=30):
+    def __init__(self, url, token, timeout=60):     # 30 s was too short on 2026-12-26 (calls took 30+ s)
         self.url, self._token, self.timeout = url, token, timeout
         self.session, self.proto, self._ids, self._local = None, None, itertools.count(1), threading.local()
 

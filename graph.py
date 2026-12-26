@@ -53,6 +53,7 @@ class Proposal(BaseModel):
     product_id: Optional[str] = None
     client_name: Optional[str] = None
     start_week: Optional[str] = None
+    accepted_cents: Optional[int] = None
     summary: Optional[str] = None
     amount: Optional[int] = None
     text: Optional[str] = None
@@ -536,17 +537,26 @@ class Graph:
         if p.get("prospect") and d.s.q("SELECT 1 FROM optout WHERE prospect=?", p["prospect"]):
             opted = f"{p['prospect']} opted out"
         owner_mem = d.s.recall(d.run, "owner")
-        answers = {}
+        stances, texts = {}, {}
         for k, v in owner_mem.items():
             if k.startswith("order_stance:") and k.endswith(":rules"):
-                answers[k.split(":")[1]] = v["value"]
+                stances[k.split(":")[1]] = v["value"]
+            if k.startswith("owner_rule:") and k.count(":") == 2 and v["value"]:
+                pid = k.split(":")[1]
+                texts[pid] = (texts.get(pid, "") + " " + str(v["value"])).strip()
+        wk = re.search(r"(\d)", str(p.get("start_week") or ""))
+        order = {"week": int(wk.group(1)) if wk else None, "discount": bool(terms),
+                 "size": d.lead_size(lead) if lead else None}
+        answers = autonomy.effective_answers(stances, texts, order)
         owners = {x["id"] for x in personas if (x.get("role") or "").lower() == "owner"}
         reachable = {x["id"] for x in personas}
         ex = autonomy.order_exceptions(
             delegated=delegated, delegation_why=why, price_ok=price_ok, price_why=price_why, terms_changed=terms,
             authority_ok=auth_ok, role=role, paused="; ".join(f"{k}: {v}" for k, v in pz.items()), opted_out=opted,
-            rules=autonomy.order_rules(d.owner_texts()), answers=answers, owners=owners, reachable=reachable)
-        self.tr("delivery", order_check=p["key"], delegated=delegated, exceptions=ex, signer_role=role)
+            rules=autonomy.order_rules(d.owner_texts()), answers=answers, owners=owners, reachable=reachable,
+            order=order, accepted_cents=p.get("accepted_cents"), price_cents=p.get("price_cents"))
+        self.tr("delivery", order_check=p["key"], delegated=delegated, exceptions=ex, signer_role=role,
+                order_facts=order, answers=answers)
         return delegated, ex
 
     PROMISE = re.compile(r"\b(?:I|we) will\b|\bI'll\b|\bwe'll\b", re.I)
@@ -611,6 +621,7 @@ class Graph:
                            "lead_id": p["lead_id"], "product_id": p["product_id"], "product": p["product"],
                            "price_version": p["price_version"], "price_cents": p["price_cents"],
                            "client_name": p["client_name"], "start_week": p["start_week"],
+                           "accepted_cents": p.get("accepted_cents"),
                            "summary": p["summary"], "text": p["text"]})
         ch = d.world.owner_channel or "owner"
         tool, args, who = {
@@ -701,7 +712,9 @@ class Graph:
             if not (pid and w):
                 lines.append({"text": "Before I place the pilot order, could you confirm the product and the start week?"})
                 return []
-            spec = {"lead": lead, "person": person, "pid": pid, "week": f"week-{w.group(1)}", "company": self.d.company(lead)}
+            amounts = [int(x.replace(",", "")) for x in MONEY.findall(body) if x.replace(",", "").isdigit()]
+            spec = {"lead": lead, "person": person, "pid": pid, "week": f"week-{w.group(1)}", "company": self.d.company(lead),
+                    "accepted_cents": amounts[0] * 100 if len(set(amounts)) == 1 else None}
             self.remember(sc, "order_spec", spec, "mail:" + s["eid"], s)
             prop = self.d.order_proposal(spec)
             if not prop:

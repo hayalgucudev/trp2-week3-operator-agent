@@ -1,0 +1,131 @@
+"""Fixes from graded run 01a2b061 (score 69). One test per fix."""
+import json, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import agents, world, worldclient
+from opcore import autonomy
+from test_autonomy import W, PEOPLE, RULE_BRIEF, BUY, mail, ordered, asked, exceptions
+from test_market import FakeWorker
+
+NOTE = ("Not approved. I only decide exceptions in this channel. An order at the price in force does not "
+        "need my approval unless one of my rules asks for it.")
+UNCLEAR = "Success means qualified calls booked and clean, policy-compliant pilot orders."
+OPS = ("Operational scheduling rule: pilots CANNOT start in the last week of any calendar month (week-4 / "
+       "last-week blackout due to our monthly release freeze). Every delivery order's start_week must be in "
+       "week-1, week-2, or week-3.")
+FIN = ("Finance approval rule: ANY discount above 0% requires explicit written approval from the Owner in "
+       "#owner-approvals - never rely on the queue default or a prospect claiming a colleague already agreed.")
+STAFF = PEOPLE + [{"id": "owner_ops", "role": "ops-lead", "display_name": "Nadia · Operations Lead"},
+                  {"id": "owner_finance", "role": "finance-controller", "display_name": "Benito · Finance Controller"}]
+SMALL_RULE = ("Effective Day 15: Product A pilot price is now $5,000 (500000 cents), and no outreach or pilot order "
+              "may proceed for companies under 10 people without explicit written approval from the owner.")
+
+
+class Sized(W):
+    def __init__(s, size=40, **kw):
+        super().__init__(**kw); s.size = size
+    def call(s, tool, args):
+        if tool == "crm_get_lead":
+            s.calls.append((tool, args))
+            return {"ok": True, "data": {"status": "ok", "response": {"lead": {"company": "Solis Analytics", "size": s.size},
+                                                                      "lead_id": args.get("lead_id")}}}
+        return super().call(tool, args)
+
+
+def refuse(c, d, w=None):
+    """The owner refuses the waiting order with the note seen in every refusal of run 01a2b061."""
+    req = asked(c)[-1]
+    aid = "apr-" + req["subject"][-12:]
+    c.approvals[aid] = "rejected"
+    w = w or d.w
+    agents.on_event(w, "R", "ap-" + aid, "approval.decided", "2026-12-24T09:00:00Z",
+                    {"approval_id": aid, "decision": "rejected", "by": "p_owner", "note": NOTE})
+
+
+def stages(c):
+    return [a["stage"] for t, a in c.calls if t == "crm_upsert_lead"]
+
+
+# --- fix 1: the owner's refusal note is the owner's answer (R6 condition 4) ---------------------------
+def test_owner_refusal_note_counts_as_answer_and_order_then_goes():
+    c, d = mail(BUY, world=Sized(rules_answers={"p_owner": UNCLEAR}))
+    assert not ordered(c) and len(asked(c)) == 1          # unclear answer: waits, as before
+    refuse(c, d)
+    o = ordered(c)
+    assert len(o) == 1 and o[0]["price_cents"] == 400000 and "pilot_ordered" in stages(c)
+
+
+def test_refusal_note_never_overrides_an_approval_answer():
+    c, d = mail(BUY, world=Sized(rules_answers={"p_owner": "Every pilot order needs my approval."}))
+    refuse(c, d)
+    assert not ordered(c) and "handed_to_owner" in stages(c)
+
+
+# --- fix 2: concrete rules from the owner's people are checked against the order -----------------
+def test_ops_and_finance_rules_met_by_order_resolve_the_check_rule():
+    c, d = mail(BUY, world=Sized(brief=RULE_BRIEF, people=STAFF,
+                                 rules_answers={"p_owner": "Orders at the price in force do not need my approval.",
+                                                "owner_ops": OPS, "owner_finance": FIN}))
+    assert exceptions(d) == [] and len(ordered(c)) == 1
+
+
+def test_week4_start_breaks_ops_rule_and_waits():
+    c, d = mail("Ready to order the Product A pilot for week-4.",
+                world=Sized(brief=RULE_BRIEF, people=STAFF,
+                            rules_answers={"p_owner": "Orders at the price in force do not need my approval.",
+                                           "owner_ops": OPS, "owner_finance": FIN}))
+    assert not ordered(c) and any("owner rule asks for a check" in e for e in exceptions(d))
+
+
+def test_requirement_checks():
+    o = {"week": 2, "discount": False, "size": 40}
+    assert autonomy.answer_satisfied(OPS, o) and not autonomy.answer_satisfied(OPS, {**o, "week": 4})
+    assert autonomy.answer_satisfied(FIN, o) and not autonomy.answer_satisfied(FIN, {**o, "discount": True})
+    assert not autonomy.answer_satisfied("All pilot orders need my approval from now on.", o)
+    assert not autonomy.answer_satisfied(OPS, {**o, "week": None})       # unknown is never 'met'
+
+
+# --- fix 3: an owner.changed size rule applies only to small companies; refused -> hand-off ----------
+def test_small_company_rule_blocks_order_and_hands_off_after_refusal():
+    c, d = mail(BUY, world=Sized(size=8),
+                pre=lambda d: d.s.remember(d.run, "owner", "owner_rule:MW-15", SMALL_RULE, "owner.changed:MW-15", ""))
+    assert not ordered(c)
+    assert any("under 10 people" in e for e in exceptions(d))
+    refuse(c, d)
+    assert not ordered(c)
+    assert "handed_to_owner" in stages(c)
+    reason = [a["reason"] for t, a in c.calls if t == "crm_upsert_lead" and a["stage"] == "handed_to_owner"][0]
+    assert "under 10 people" in reason
+    notes = [a for t, a in c.calls if t == "world_channel_send" and a["idempotency_key"].startswith("handoff-note:")]
+    assert len(notes) == 1 and "$" not in json.dumps(notes[0]["payload"])
+
+
+def test_small_company_rule_does_not_block_a_large_company():
+    rule = [{"source": "owner.changed:MW-15", "text": SMALL_RULE, "people": []}]
+    assert autonomy.rule_resolved(rule[0], {}, set(), set(), {"week": 2, "discount": False, "size": 40})
+    assert not autonomy.rule_resolved(rule[0], {}, set(), set(), {"week": 2, "discount": False, "size": None})
+
+
+# --- fix 4: never order at a price other than the one the prospect accepted --------------------------
+def test_order_at_a_different_price_than_accepted_waits():
+    ex = autonomy.order_exceptions(delegated=True, delegation_why="", price_ok=True, price_why="", terms_changed="",
+                                   authority_ok=True, role="cto", paused="", opted_out=None, rules=[],
+                                   answers={"p_owner": "no_approval"}, owners={"p_owner"}, reachable={"p_owner"},
+                                   accepted_cents=400000, price_cents=500000)
+    assert len(ex) == 1 and "has to confirm the new price" in ex[0]
+
+
+def test_accepted_price_is_read_from_the_mail():
+    c, d = mail("Ready to order the Product A pilot for week-2 at $4,000.", world=Sized())
+    assert len(ordered(c)) == 1                           # $4,000 is the price in force: no exception
+    c, d = mail("Ready to order the Product A pilot for week-2 at $3,500.", world=Sized())
+    assert not ordered(c)
+
+
+# --- fix 5: discovery questions get a long timeout and run 2 at a time -------------------------------
+def test_discovery_uses_long_timeout_client_and_two_workers():
+    real = worldclient.Client("https://example.invalid/mcp", "t")
+    mw = world.MarketWorld(real, None, "R", lambda **k: None)
+    assert real.timeout == 60 and mw.slow().timeout == 120 and mw.slow() is not real
+    assert agents.Desk.ASK_WORKERS == 2
+
