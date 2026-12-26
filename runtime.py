@@ -44,16 +44,35 @@ class Worker:
     def open_run(self, run_id):
         self.q.put(("open", run_id))
 
+    RETRY_WAITS = (3, 8)           # seconds before the 2nd and 3rd try of a job hit by a network fault
+
     def _loop(self):
         while True:
             job, arg = self.q.get()
             self.active.set()
             try:
-                self._open(arg) if job == "open" else self._event(arg)
-            except Exception as e:
-                self.log(event="worker_error", job=job, arg=arg, error=repr(e), tb=traceback.format_exc()[-1500:])
+                self.run_job(job, arg)
             finally:
                 self.active.clear()
+
+    def run_job(self, job, arg):
+        """Run one job; after a network fault (timeout, reset, DNS, HTTP 5xx) try again, at most twice.
+        Safe to repeat: the ledger never resends a mail whose outcome is unknown, and CRM, order and
+        approval writes reuse the same idempotency_key, which the world dedupes (run 01a2b054: a world
+        read timeout lost the p1 pilot mail because it was never retried)."""
+        for attempt in range(len(self.RETRY_WAITS) + 1):
+            try:
+                return self._open(arg) if job == "open" else self._event(arg)
+            except Exception as e:
+                run_id = arg if job == "open" else str(arg).split(":", 1)[0]
+                if attempt < len(self.RETRY_WAITS) and transient(e) and not self.store.is_stopped(run_id or ""):
+                    self.log(event="worker_retry", job=job, arg=arg, attempt=attempt + 2, error=repr(e))
+                    time.sleep(self.RETRY_WAITS[attempt])
+                    continue
+                self.log(event="worker_error", job=job, arg=arg, error=repr(e), tb=traceback.format_exc()[-1500:])
+                if job == "event":       # the relay hold stops waiting; the event is not reported done
+                    self.store.q("UPDATE run_events SET state='failed' WHERE ek=? AND state='queued'", arg)
+                return None
 
     def client(self, run_id):
         rt = self.ops.setdefault(run_id, {})
@@ -92,6 +111,14 @@ class Worker:
             if agents:
                 agents.on_event(self, run_id, eid, kind, vnow, payload)
         self.store.q("UPDATE run_events SET state='done' WHERE ek=?", ek)
+
+def transient(e):
+    """A network fault worth one more try; a bug (KeyError, bad data) is not."""
+    if isinstance(e, worldclient.MCPError):
+        return str(e).startswith("HTTP 5") or "HTTP 429" in str(e)
+    import http.client
+    return isinstance(e, (TimeoutError, ConnectionError, http.client.HTTPException)) or \
+        (isinstance(e, OSError) and not isinstance(e, (FileNotFoundError, PermissionError)))
 
 WORKER = Worker()
 setup = WORKER.setup
