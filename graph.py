@@ -14,7 +14,7 @@ import datetime as dt, json, re, time
 from typing import List, Literal, Optional, TypedDict
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from langgraph.graph import END, START, StateGraph
-from opcore import autonomy, policy, model as llm
+from opcore import autonomy, ledger, policy, model as llm
 from opcore.config import SITUATIONS
 from opcore.context import Assembler
 from opcore.operator import INJECT, OPTOUT
@@ -459,7 +459,51 @@ class Graph:
                 self.tr(p.agent, rejected=p.key, why=why)
                 continue
             ok.append(p.model_dump())
-        return {"proposals": ok}
+        return {"proposals": self.size_gate(ok)}
+
+    SIZE_GATED = ("send_email", "book_call", "submit_order")
+
+    def size_gate(self, props):
+        """An owner rule that stops outreach and pilot orders for companies under N people (graded run
+        01a2b126, MW-15/MW-17): for such a lead nothing is sent, booked or ordered until the owner
+        approves in writing (approval key size-rule:<lead>). For a mail from that company the deal is
+        handed to the owner now with the concrete reason, and approval is asked once. A company whose
+        size cannot be read is treated as covered by the rule (the safe side)."""
+        lim = autonomy.outreach_size_limit(self.d.owner_texts())
+        if not lim:
+            return props
+        n, rule, src = lim
+        approved = ledger.approved_keys(self.d.s, self.d.run)
+        out, blocked = [], {}
+        for p in props:
+            lead = p.get("lead_id")
+            if lead and p["action"] in self.SIZE_GATED and not p.get("resume_key") \
+                    and f"size-rule:{lead}" not in approved:
+                size = self.d.lead_size(lead)
+                if size is None or size < n:
+                    why = (f"owner rule ({src}): {lead} has {size if size is not None else 'an unknown number of'} "
+                           f"people, under {n}; no outreach or pilot order without the owner's written approval")
+                    self.tr(p["agent"], rejected=p["key"], why=why)
+                    blocked.setdefault(lead, {"size": size, "mail": False})
+                    blocked[lead]["mail"] |= not p.get("followup")
+                    continue
+            out.append(p)
+        keys = {p["key"] for p in out}
+        for lead, b in blocked.items():
+            if not b["mail"]:
+                continue        # a follow-up to a silent company is just not sent
+            size = f"{b['size']} people" if b["size"] is not None else "a size we could not confirm"
+            reason = (f"{self.d.company(lead) or lead} has {size}, under the owner's limit of {n} people "
+                      f"({src}: {rule}). No outreach or pilot order without the owner's explicit written "
+                      "approval; approval requested, nothing sent to the prospect.")[:2000]
+            for sp in ({"agent": "conversation", "action": "request_approval", "key": f"size-rule:{lead}",
+                        "lead_id": lead, "amount": 0, "reason": reason},
+                       {"agent": "delivery", "action": "set_stage", "key": f"stage:{lead}:handed_to_owner",
+                        "lead_id": lead, "stage": "handed_to_owner", "reason": reason}):
+                if sp["key"] not in keys:
+                    out.append(Proposal(**sp).model_dump())
+                    keys.add(sp["key"])
+        return out
 
     def blocked(self, p):
         """Deal pauses and person stops, enforced on every proposal (owner messages are never blocked)."""

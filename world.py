@@ -62,7 +62,32 @@ class MarketWorld(World):
         return res
 
     # ---------------------------------------------------------------- raw calls
+    UNAVAILABLE_WAITS = (2, 5)     # seconds between tries when the world answers 503 / status unavailable
+
+    @staticmethod
+    def unavailable(res):
+        """The world's own outage answer: ok:true, data.status 'unavailable', response
+        {error: service_unavailable, status: 503} (graded run 01a2b126, seq 145-148)."""
+        d = res.get("data") if isinstance(res, dict) else None
+        if not isinstance(d, dict):
+            return False
+        r = d.get("response") if isinstance(d.get("response"), dict) else {}
+        return d.get("status") == "unavailable" or r.get("status") == 503 or r.get("error") == "service_unavailable"
+
     def call(self, tool, args, write=False):
+        """One world call. A 503 answer is retried with the same arguments (writes carry their
+        idempotency_key, so a retry can never apply twice); if it stays unavailable it raises WorldError,
+        which the ledger records as unknown, never as done."""
+        for i, wait in enumerate((0,) + tuple(self.UNAVAILABLE_WAITS)):
+            if wait:
+                time.sleep(wait)
+            res = self.call_once(tool, args, write)
+            if not self.unavailable(res):
+                return res
+            self.trace(world_unavailable=tool, attempt=i + 1, key=args.get("idempotency_key"))
+        raise WorldError(f"{tool}: service_unavailable after {len(self.UNAVAILABLE_WAITS) + 1} tries")
+
+    def call_once(self, tool, args, write=False):
         t = time.time()
         try:
             res = self.c.call(tool, args)

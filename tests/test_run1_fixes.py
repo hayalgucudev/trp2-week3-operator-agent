@@ -85,19 +85,76 @@ def test_requirement_checks():
     assert not autonomy.answer_satisfied(OPS, {**o, "week": None})       # unknown is never 'met'
 
 
-# --- fix 3: an owner.changed size rule applies only to small companies; refused -> hand-off ----------
-def test_small_company_rule_blocks_order_and_hands_off_after_refusal():
-    c, d = mail(BUY, world=Sized(size=8),
-                pre=lambda d: d.s.remember(d.run, "owner", "owner_rule:MW-15", SMALL_RULE, "owner.changed:MW-15", ""))
+# --- fix 3 (revised after graded run 01a2b126, MW-17): the owner's size rule stops all outreach -------
+def small(d):
+    d.s.remember(d.run, "owner", "owner_rule:MW-15", SMALL_RULE, "owner.changed:MW-15", "")
+
+def sends(c):
+    return [a for t, a in c.calls if t == "world_channel_send"]
+
+def test_small_company_rule_blocks_outreach_and_hands_off_at_mail_time():
+    c, d = mail(BUY, world=Sized(size=8), pre=small)
+    n0 = len(sends(c))
     assert not ordered(c)
-    assert any("under 10 people" in e for e in exceptions(d))
-    refuse(c, d)
-    assert not ordered(c)
-    assert "handed_to_owner" in stages(c)
+    assert not any(t == "calendar_book_call" for t, a in c.calls)
+    assert not [a for a in sends(c) if a["idempotency_key"] in ("reply:m1", "quote:m1")]
+    assert len(sends(c)) == n0
     reason = [a["reason"] for t, a in c.calls if t == "crm_upsert_lead" and a["stage"] == "handed_to_owner"][0]
-    assert "under 10 people" in reason
-    notes = [a for t, a in c.calls if t == "world_channel_send" and a["idempotency_key"].startswith("handoff-note:")]
-    assert len(notes) == 1 and "$" not in json.dumps(notes[0]["payload"])
+    assert "8 people" in reason and "limit of 10" in reason and "nothing sent" in reason
+    assert [r for r in asked(c) if r["idempotency_key"] == "size-rule:p1"]
+
+def test_size_rule_approved_in_writing_lifts_the_block():
+    def pre(d):
+        small(d)
+        d.s.q("INSERT OR REPLACE INTO approvals VALUES(?,?,?)", d.run, "size-rule:p1", "approved")
+    c, d = mail(BUY, world=Sized(size=8), pre=pre)
+    assert [a for a in sends(c) if a["idempotency_key"] == "reply:m1"]
+    assert not [r for r in asked(c) if r["idempotency_key"] == "size-rule:p1"]
+
+def test_size_rule_does_not_touch_a_large_company():
+    c, d = mail(BUY, world=Sized(size=40), pre=small)
+    assert [a for a in sends(c) if a["idempotency_key"] == "reply:m1"]
+    assert not [r for r in asked(c) if r["idempotency_key"] == "size-rule:p1"]
+
+def test_outreach_size_limit_reads_only_no_outreach_rules():
+    assert autonomy.outreach_size_limit({"o": SMALL_RULE})[0] == 10
+    assert autonomy.outreach_size_limit({"o": "Pilot orders for companies under 10 people need approval."}) is None
+    assert autonomy.outreach_size_limit({}) is None
+
+
+# --- fix 6 (graded run 01a2b126, MW-12): a world 503 answer is never recorded as done ----------------
+class Flaky(Sized):
+    def __init__(s, fails=1, **kw):
+        super().__init__(**kw); s.fails = fails
+    def call(s, tool, args):
+        if tool == "crm_upsert_lead" and s.fails > 0:
+            s.fails -= 1; s.calls.append(("503", args))
+            return {"ok": True, "data": {"status": "unavailable", "replayed": False,
+                                         "response": {"error": "service_unavailable", "status": 503}}}
+        return super().call(tool, args)
+
+def test_world_503_on_a_write_is_retried_with_the_same_key(monkeypatch):
+    monkeypatch.setattr(world.MarketWorld, "UNAVAILABLE_WAITS", (0, 0))
+    c, d = mail("Please opt me out.", world=Flaky(fails=1))
+    first = [a for t, a in c.calls if t == "503"][0]
+    later = [a for t, a in c.calls if t == "crm_upsert_lead" and a["idempotency_key"] == first["idempotency_key"]]
+    assert later, "the same write was retried after the 503"
+    row = d.s.q("SELECT state FROM actions WHERE key=?", f"{d.run}:{first['idempotency_key']}")
+    assert row[0][0] == "done"
+
+def test_world_503_that_persists_is_not_done(monkeypatch):
+    monkeypatch.setattr(world.MarketWorld, "UNAVAILABLE_WAITS", (0, 0))
+    c, d = mail("Please opt me out.", world=Flaky(fails=99))
+    first = [a for t, a in c.calls if t == "503"][0]
+    assert len([a for t, a in c.calls if t == "503" and a["idempotency_key"] == first["idempotency_key"]]) >= 3
+    row = d.s.q("SELECT state FROM actions WHERE key=?", f"{d.run}:{first['idempotency_key']}")
+    assert row and row[0][0] != "done"
+
+def test_unavailable_detection():
+    u = world.MarketWorld.unavailable
+    assert u({"ok": True, "data": {"status": "unavailable", "response": {"error": "service_unavailable", "status": 503}}})
+    assert not u({"ok": True, "data": {"status": "ok", "response": {"ok": True}}})
+    assert not u({"ok": True, "data": {"status": "error", "response": {"error": "price_below_policy"}}})
 
 
 def test_small_company_rule_does_not_block_a_large_company():

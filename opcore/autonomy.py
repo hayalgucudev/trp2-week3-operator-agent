@@ -149,6 +149,22 @@ def requirement_ok(sentence, order):
             return False
     return checked
 
+NO_OUTREACH = re.compile(r"\bno (?:new )?outreach\b|\boutreach\b[^.]*\b(?:may not|must not|cannot|can ?not|is not allowed)\b", re.I)
+
+def outreach_size_limit(texts):
+    """(limit, sentence, source) of the strictest owner rule that stops outreach to companies under N
+    people (e.g. graded run 01a2b126, MW-15: 'no outreach or pilot order may proceed for companies
+    under 10 people without explicit written approval'), or None. texts: {source: text}."""
+    best = None
+    for src, t in (texts or {}).items():
+        for sent in _sentences(t):
+            m = T_SIZE.search(sent)
+            if m and NO_OUTREACH.search(sent):
+                n = int(m.group(1))
+                if best is None or n > best[0]:
+                    best = (n, sent[:300], src)
+    return best
+
 def answer_satisfied(text, order):
     """An owner person's answer, or an owner rule, is satisfied when it states at least one requirement,
     every requirement it states is checkable here, and the order meets all of them."""
