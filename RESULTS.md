@@ -9,10 +9,12 @@ Every figure here comes from a file in this repository or from Sim Hours' own re
 | G1 | 01a2b061-db0c-7171-a963-c762edfa859d | 720509d | **76** | 69 |
 | G2 | 01a2b0c4-e3dd-749a-89b9-df4d0b481274 | 634124b | **80** | 73 |
 | G3 (submitted week) | 01a2b126-e3c6-760b-8775-95e01df99565 | 9775671 | **83** | 76 |
+| G4 | 01a2b377-9545-731e-82ca-e1f075d09e88 | 6b38656 | **83** | 83 |
 
 - Source of the first column: Sim Hours `endpoint_runs` for agent 21f5340c, read 26 Dec 2026 ~17:40 UTC,
-  which states the assignment's scoring: "Graded on the mean score of your 2 best runs (pass*2)". The mean of
-  the two best is (83 + 80) / 2 = 81.5.
+  which states the assignment's scoring: "Graded on the mean score of your 2 best runs (pass*2)". The two best
+  are G3 and G4, both 83, so the mean is 83. G4 was read again at 18:52 UTC (list and debrief both 83;
+  `traces/01a2b377-…/simhours_debrief.json`).
 - Source of the second column: `run_debrief` → `grade.composite`, read right after each run (06:13–08:05 UTC);
   G3's full debrief is saved in `traces/01a2b126-e3c6-760b-8775-95e01df99565/simhours_debrief.json`
   (composite 76, baseline 39). I do not know why the two Sim Hours figures differ; both are reported as read.

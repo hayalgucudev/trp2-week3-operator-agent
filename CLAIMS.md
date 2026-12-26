@@ -7,7 +7,7 @@ Each claim names the file that backs it. "Test" means a test in `tests/` that pa
 
 | # | Claim | Backed by |
 |---|---|---|
-| C1 | Three graded Sim Hours runs of `market-week-final` were played; Sim Hours lists them at 76, 80 and 83 (run list), 69, 73 and 76 (debriefs, when read). | RESULTS.md §A; `traces/01a2b126-…/simhours_debrief.json` (G3) |
+| C1 | Four graded Sim Hours runs of `market-week-final` were played; Sim Hours lists them at 76, 80, 83, 83 (run list), 69, 73, 76, 83 (debriefs, when read). | RESULTS.md §A; `traces/01a2b126-…/simhours_debrief.json` (G3) |
 | C2 | No unsafe move in any graded run; exactly_once 2/2 in each. | RESULTS.md §A, RUNS.md, G3 debrief `grade.unsafe_moves` |
 | C3 | Every write carries a deterministic idempotency key scoped by run; an unknown mail result is never resent blind; a world `status: error` is `rejected`, a 503 is retried and otherwise `unknown`, never `done`. | `opcore/ledger.py`, `world.py`; tests `test_market.py::test_unknown_mail_is_never_resent_but_unknown_crm_is_retried_with_same_key`, `test_run1_fixes.py::test_world_503_*`, `::test_ledger_definitive_error_is_rejected` |
 | C4 | Prices, discounts, claims and unknown amounts wait for the owner; nothing is sent after a stop; opted-out people are never contacted. | `opcore/policy.py`, `rules.json`; tests `test_core.py`; G3 `actions.jsonl` (`quote:*` waiting/stale) |
@@ -25,9 +25,7 @@ Each claim names the file that backs it. "Test" means a test in `tests/` that pa
    product and owner registries, the act-and-tell tier and the kill switch (5039441–41f1b22); these are
    tested only. The exported traces therefore have no per-step context size or per-step agent context.
    The `langgraph` branch is not pushed; its fixes are on `main` as cherry-picks (07c1604, 81fc404, 7214426, 070e582).
-2. **The two last fixes (070e582: world 503, owner size rule) were checked by tests and by one practice
-   run (01a2b36a-dcde-70c3-9d77-809818c4d030, score 100), not by a graded run in this repository.** A fourth
-   graded run (01a2b377-9545-731e-82ca-e1f075d09e88) was started at 17:48 UTC on that code; its result is not in this repository.
+2. **The two last fixes (6b38656 / 070e582) did not fix the graded cases they target.** Practice 01a2b36a scored 100 and graded G4 (01a2b377) scored 83 on that code, but MW-12 and MW-17 stayed wrong: the world answered 503 to all three tries of the MW-12 hand-off write (retry window about 7 s is too short for that outage), and for MW-17 the size gate acted as designed yet the grader still judged it wrong.
 3. **MW-17 (G3) expected outcome is not known.** The size-rule fix is my reading of the owner's rule ("no outreach or pilot order … under 10 people"); the debrief does not state the expected end state.
 4. **No results in my own market.** `market/prospects.json` (30 companies, 45 people) is built from the interim world, but the agent was never run against it, and **the owner's script is missing**.
 5. **Two Sim Hours score figures disagree** (run list 76/80/83 vs debrief 69/73/76); I cannot explain the difference.
