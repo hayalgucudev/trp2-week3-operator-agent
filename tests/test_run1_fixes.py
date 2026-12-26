@@ -129,3 +129,52 @@ def test_discovery_uses_long_timeout_client_and_two_workers():
     assert real.timeout == 60 and mw.slow().timeout == 120 and mw.slow() is not real
     assert agents.Desk.ASK_WORKERS == 2
 
+
+
+# --- fixes from practice 01a2b0a7: a write the world refused is 'rejected', never 'done' -------------
+class Refusing(Sized):
+    """The world refuses orders below its price in force (as run 01a2b0a7 did after the owner change)."""
+    floor = 400000
+    def call(s, tool, args):
+        if tool == "crm_submit_delivery_order" and args["price_cents"] < s.floor:
+            s.calls.append((tool, args))
+            return {"ok": True, "data": {"status": "error", "replayed": False,
+                                         "response": {"error": "price_below_policy"}}, "error": None}
+        return super().call(tool, args)
+
+
+def state(d, key):
+    row = d.s.q("SELECT state FROM actions WHERE key=?", f"R:{key}")
+    return row[0][0] if row else None
+
+
+def test_world_refused_order_is_rejected_not_done_and_stage_not_set():
+    c = Refusing(rules_answers={"p_owner": UNCLEAR}); c.floor = 450000
+    c, d = mail(BUY, world=c)
+    refuse(c, d)                                           # note says no approval needed -> order sent
+    assert ordered(c) and state(d, "order:p1:product-a:pilot:v1") == "rejected"
+    assert "pilot_ordered" not in stages(c)
+
+
+def test_rejected_order_is_redrafted_after_owner_price_change_and_needs_confirmation():
+    c = Refusing(rules_answers={"p_owner": UNCLEAR}); c.floor = 450000
+    c, d = mail(BUY, world=c)
+    refuse(c, d)
+    agents.on_event(d.w, "R", "oc", "owner.changed", "2026-12-26T09:00:00Z",
+                    {"new_rule": "Effective now: Product A pilot price is $4,500 (450000 cents).",
+                     "product_id": "product-a", "new_pilot_price_cents": 450000})
+    assert state(d, "order:p1:product-a:pilot:v1") == "stale"
+    # the prospect accepted at the old price in force: the new-price order waits for the owner
+    assert any("has to confirm the new price" in e for e in exceptions(d))
+    assert len([a for a in ordered(c) if a["price_cents"] == 450000]) == 0
+
+
+def test_ledger_definitive_error_is_rejected():
+    from opcore import ledger
+    from opcore.store import Store
+    s = Store(":memory:")
+    class No(Exception):
+        definitive = True
+    def do(a): raise No("price_below_policy")
+    st = ledger.perform(s, "R", {"key": "k", "kind": "crm", "tool": "x", "args": {}}, do, lambda a: None)
+    assert st == "rejected"

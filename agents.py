@@ -378,8 +378,11 @@ class Desk:
         out = []
         if problems:
             out.append(self.price_question("; ".join(problems), f"change:{eid}"))
-        for key, b in self.s.q("SELECT key, body FROM actions WHERE run_id=? AND state='waiting'", self.run):
+        for key, b, st in self.s.q("SELECT key, body, state FROM actions WHERE run_id=? AND state IN ('waiting','rejected')",
+                                   self.run):
             b = json.loads(b)
+            if st == "rejected" and b.get("kind") != "order":
+                continue      # only an order the world refused (e.g. price_below_policy) is redrafted
             if b.get("product") in changed and b.get("price_version") != new.get(b["product"], {}).get("version"):
                 self.s.q("UPDATE actions SET state='stale' WHERE key=?", key)
                 self.trace(agent="research", stale_draft=b["key"], reason=f"owner change {eid}")

@@ -10,6 +10,11 @@ from opcore import ledger
 class WorldError(Exception):
     pass
 
+class WorldRejected(WorldError):
+    """The world answered a write with status 'error' (e.g. price_below_policy, invalid_stage_transition).
+    Definitive: the write did not happen, so the ledger records 'rejected', never 'done'."""
+    definitive = True
+
 def find_key(obj, name):
     """First value of field `name` anywhere in a nested answer."""
     if isinstance(obj, dict):
@@ -72,6 +77,13 @@ class MarketWorld(World):
                    error=(res.get("error") if isinstance(res, dict) else None))
         if not ok:
             raise WorldError(f"{tool}: {json.dumps(res.get('error'))[:300]}")
+        d = res.get("data") if isinstance(res, dict) else None
+        if write and isinstance(d, dict) and d.get("status") == "error":
+            # run 01a2b0a7: crm_submit_delivery_order answered ok:true, status:error, price_below_policy,
+            # and the ledger recorded the order as done
+            err = find_key(d.get("response"), "error") or d.get("error") or "error"
+            self.trace(world_rejected=tool, error=str(err)[:200], key=args.get("idempotency_key"))
+            raise WorldRejected(f"{tool}: {err}")
         return res
 
     def load_channels(self):

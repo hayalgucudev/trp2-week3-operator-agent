@@ -49,6 +49,9 @@ def _send(store, run_id, key, action, do):
     try:
         result = do(action)
     except Exception as e:                # outcome unknown, not failed
+        if getattr(e, "definitive", False):   # the world said no: it did not happen
+            _set(store, key, "rejected", repr(e))
+            return "rejected"
         _set(store, key, "unknown", repr(e))
         return "unknown"
     _set(store, key, "done", result)

@@ -714,7 +714,9 @@ class Graph:
                 return []
             amounts = [int(x.replace(",", "")) for x in MONEY.findall(body) if x.replace(",", "").isdigit()]
             spec = {"lead": lead, "person": person, "pid": pid, "week": f"week-{w.group(1)}", "company": self.d.company(lead),
-                    "accepted_cents": amounts[0] * 100 if len(set(amounts)) == 1 else None}
+                    # the price the prospect accepted: the one named in the mail, else the one in force now
+                    "accepted_cents": amounts[0] * 100 if len(set(amounts)) == 1 else
+                    (self.d.op.products.get(f"{pid}:pilot") or {}).get("cents")}
             self.remember(sc, "order_spec", spec, "mail:" + s["eid"], s)
             prop = self.d.order_proposal(spec)
             if not prop:
