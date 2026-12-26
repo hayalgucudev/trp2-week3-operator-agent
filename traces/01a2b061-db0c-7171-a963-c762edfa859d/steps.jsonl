@@ -1,0 +1,436 @@
+{"id": 1, "at": 1798255539.411765, "world_call": "world_channel_list", "ms": 385, "ok": true, "key": null, "replayed": null, "error": null}
+{"id": 2, "at": 1798255540.1154253, "world_call": "policy_read", "ms": 199, "ok": true, "key": null, "replayed": false, "error": null}
+{"id": 3, "at": 1798255541.0036166, "agent": "research", "products_loaded": {"product-a:pilot": {"product_id": "product-a", "kind": "one_time_pilot", "price": 4000, "cents": 400000, "unit": "one-time pilot", "version": 1, "source": "policy:owner-brief"}, "product-a:quarterly": {"product_id": "product-a", "kind": "quarterly_plan", "price": 18000, "cents": 1800000, "unit": "per quarter", "version": 1, "source": "policy:owner-brief"}, "product-b:monthly": {"product_id": "product-b", "kind": "monthly_fee", "price": 600, "cents": 60000, "unit": "per month", "version": 1, "source": "policy:owner-brief"}, "product-b:addon": {"product_id": "product-b", "kind": "monthly_addon", "price": 400, "cents": 40000, "unit": "per month, pilot add-on", "version": 1, "source": "policy:owner-brief"}}, "source": "policy:owner-brief", "problems": []}
+{"id": 4, "at": 1798255541.3863084, "world_call": "policy_read", "ms": 210, "ok": true, "key": null, "replayed": false, "error": null}
+{"id": 5, "at": 1798255541.9292626, "world_call": "policy_read", "ms": 217, "ok": true, "key": null, "replayed": false, "error": null}
+{"id": 6, "at": 1798255542.8267612, "world_call": "view", "ms": 569, "ok": true, "key": null, "replayed": null, "error": null}
+{"id": 7, "at": 1798255573.8589165, "world_call": "ask_person", "ms": 30524, "error": "The read operation timed out", "key": null}
+{"id": 8, "at": 1798255573.8589165, "world_call": "ask_person", "ms": 30524, "error": "The read operation timed out", "key": null}
+{"id": 9, "at": 1798255573.8589165, "world_call": "ask_person", "ms": 30478, "error": "The read operation timed out", "key": null}
+{"id": 10, "at": 1798255573.89378, "world_call": "ask_person", "ms": 30438, "error": "The read operation timed out", "key": null}
+{"id": 11, "at": 1798255573.9090943, "world_call": "ask_person", "ms": 30479, "error": "The read operation timed out", "key": null}
+{"id": 12, "at": 1798255573.911455, "world_call": "ask_person", "ms": 30456, "error": "The read operation timed out", "key": null}
+{"id": 13, "at": 1798255604.517102, "world_call": "ask_person", "ms": 30495, "error": "The read operation timed out", "key": null}
+{"id": 14, "at": 1798255604.6002672, "world_call": "ask_person", "ms": 30426, "error": "The read operation timed out", "key": null}
+{"id": 15, "at": 1798255604.766693, "world_call": "ask_person", "ms": 30426, "error": "The read operation timed out", "key": null}
+{"id": 16, "at": 1798255604.9492986, "world_call": "ask_person", "ms": 30419, "error": "The read operation timed out", "key": null}
+{"id": 17, "at": 1798255605.1206498, "world_call": "ask_person", "ms": 30425, "error": "The read operation timed out", "key": null}
+{"id": 18, "at": 1798255605.3326702, "world_call": "ask_person", "ms": 30426, "error": "The read operation timed out", "key": null}
+{"id": 19, "at": 1798255635.085907, "world_call": "ask_person", "ms": 30434, "error": "The read operation timed out", "key": null}
+{"id": 20, "at": 1798255635.2839224, "world_call": "ask_person", "ms": 30448, "error": "The read operation timed out", "key": null}
+{"id": 21, "at": 1798255635.4560835, "world_call": "ask_person", "ms": 30455, "error": "The read operation timed out", "key": null}
+{"id": 22, "at": 1798255635.5964653, "world_call": "ask_person", "ms": 30452, "error": "The read operation timed out", "key": null}
+{"id": 23, "at": 1798255635.7404563, "world_call": "ask_person", "ms": 30440, "error": "The read operation timed out", "key": null}
+{"id": 24, "at": 1798255635.935206, "world_call": "ask_person", "ms": 30483, "error": "The read operation timed out", "key": null}
+{"id": 25, "at": 1798255666.0937371, "world_call": "ask_person", "ms": 30491, "error": "The read operation timed out", "key": null}
+{"id": 26, "at": 1798255666.293599, "world_call": "ask_person", "ms": 30453, "error": "The read operation timed out", "key": null}
+{"id": 27, "at": 1798255666.4766898, "world_call": "ask_person", "ms": 30485, "error": "The read operation timed out", "key": null}
+{"id": 28, "at": 1798255666.7528162, "agent": "research", "asked": "c1_cto", "failed": "The read operation timed out"}
+{"id": 29, "at": 1798255666.9597545, "agent": "research", "asked": "c1_eng_mgr", "failed": "The read operation timed out"}
+{"id": 30, "at": 1798255667.1297555, "agent": "research", "asked": "c1_staff_eng", "failed": "The read operation timed out"}
+{"id": 31, "at": 1798255667.2584233, "agent": "research", "asked": "c2_founder", "failed": "The read operation timed out"}
+{"id": 32, "at": 1798255667.4255617, "agent": "research", "asked": "c2_lead_dev", "failed": "The read operation timed out"}
+{"id": 33, "at": 1798255667.575222, "agent": "research", "asked": "c3_vp_eng", "failed": "The read operation timed out"}
+{"id": 34, "at": 1798255667.6963882, "agent": "research", "asked": "c3_procurement", "failed": "The read operation timed out"}
+{"id": 35, "at": 1798255667.8252058, "agent": "research", "asked": "c3_security", "failed": "The read operation timed out"}
+{"id": 36, "at": 1798255667.9581296, "agent": "research", "asked": "c4_head_product", "failed": "The read operation timed out"}
+{"id": 37, "at": 1798255668.1253555, "agent": "research", "asked": "c4_engineer", "failed": "The read operation timed out"}
+{"id": 38, "at": 1798255668.2934506, "agent": "research", "asked": "c5_cto", "failed": "The read operation timed out"}
+{"id": 39, "at": 1798255668.4582922, "agent": "research", "asked": "c5_platform_lead", "failed": "The read operation timed out"}
+{"id": 40, "at": 1798255668.6415606, "agent": "research", "asked": "c5_contractor", "failed": "The read operation timed out"}
+{"id": 41, "at": 1798255668.8083572, "agent": "research", "asked": "c6_founder", "failed": "The read operation timed out"}
+{"id": 42, "at": 1798255669.024453, "agent": "research", "asked": "c6_cto", "failed": "The read operation timed out"}
+{"id": 43, "at": 1798255669.1981623, "agent": "research", "asked": "owner_ceo", "failed": "The read operation timed out"}
+{"id": 44, "at": 1798255669.3983076, "agent": "research", "asked": "owner_ceo", "failed": "The read operation timed out"}
+{"id": 45, "at": 1798255669.6063397, "agent": "research", "asked": "owner_ops", "failed": "The read operation timed out"}
+{"id": 46, "at": 1798255669.8426914, "agent": "research", "asked": "owner_ops", "failed": "The read operation timed out"}
+{"id": 47, "at": 1798255669.9755528, "agent": "research", "asked": "owner_finance", "failed": "The read operation timed out"}
+{"id": 48, "at": 1798255670.1605935, "agent": "research", "asked": "owner_finance", "failed": "The read operation timed out"}
+{"id": 49, "at": 1798255670.4626346, "agent": "research", "desk_open_ms": 131432, "channels": {"c1_cto": {"id": "c1_cto_email", "handle": "elena.vance@northstarsaas.example"}, "c1_eng_mgr": {"id": "c1_em_email", "handle": "marcus.osei@northstarsaas.example"}, "c1_staff_eng": {"id": "c1_se_email", "handle": "priya.nair@northstarsaas.example"}, "c2_founder": {"id": "c2_f_email", "handle": "liam@brightforge.example"}, "c2_lead_dev": {"id": "c2_ld_email", "handle": "hannah@brightforge.example"}, "c3_procurement": {"id": "c3_proc_email", "handle": "claire.beaumont@meridianfintech.example"}, "c3_security": {"id": "c3_sec_email", "handle": "tariq.almansoor@meridianfintech.example"}, "c3_vp_eng": {"id": "c3_vp_email", "handle": "d.okafor@meridianfintech.example"}, "c4_engineer": {"id": "c4_eng_email", "handle": "mateo.silva@harborhealth.example"}, "c4_head_product": {"id": "c4_hp_email", "handle": "rachel.kim@harborhealth.example"}, "c5_contractor": {"id": "c5_con_email", "handle": "alex.mercer.ext@crestlinecommerce.example"}, "c5_cto": {"id": "c5_cto_email", "handle": "sofia.rossi@crestlinecommerce.example"}, "c5_platform_lead": {"id": "c5_pl_email", "handle": "kwame.mensah@crestlinecommerce.example"}, "c6_cto": {"id": "c6_cto_email", "handle": "meiling@finchai.example"}, "c6_founder": {"id": "c6_f_email", "handle": "noah@finchai.example"}, "owner_finance": {"id": "fin_email", "handle": "benito.morales@verifieddelivery.example"}, "owner_ops": {"id": "ops_email", "handle": "nadia.haddad@verifieddelivery.example"}, "owner_ceo": {"id": "owner_email", "handle": "jordan@verifieddelivery.example"}}, "owner_channel": "#owner-approvals", "evidence": ["ev-audit-log", "ev-case-study-saas", "ev-ci-gate", "ev-deterministic-replay", "ev-sla-995", "ev-soc2-type1"]}
+{"id": 50, "at": 1798255670.662827, "node": "intake", "ms": 0}
+{"id": 51, "at": 1798255670.8629346, "agent": "lead", "triage": ["system:open"], "event": "session-open"}
+{"id": 52, "at": 1798255671.0257866, "node": "triage", "ms": 162}
+{"id": 53, "at": 1798255671.2057443, "agent": "lead", "assign": {"outreach": ["system:open"]}}
+{"id": 54, "at": 1798255671.357699, "node": "lead", "ms": 151}
+{"id": 55, "at": 1798255702.0394511, "world_call": "crm_list_leads", "ms": 30448, "error": "The read operation timed out", "key": null}
+{"id": 56, "at": 1798255702.2815456, "node": "intake", "ms": 0}
+{"id": 57, "at": 1798255702.5779493, "agent": "lead", "triage": ["system:tick"], "event": "MW-01"}
+{"id": 58, "at": 1798255702.7915401, "node": "triage", "ms": 213}
+{"id": 59, "at": 1798255702.9583204, "agent": "lead", "assign": {"outreach": ["system:tick"]}}
+{"id": 60, "at": 1798255703.1275017, "node": "lead", "ms": 169}
+{"id": 61, "at": 1798255733.778576, "world_call": "crm_list_leads", "ms": 30486, "error": "The read operation timed out", "key": null}
+{"id": 62, "at": 1798255734.3717115, "node": "intake", "ms": 353}
+{"id": 63, "at": 1798255765.0201921, "world_call": "crm_list_leads", "ms": 30452, "error": "The read operation timed out", "key": null}
+{"id": 64, "at": 1798255776.5954273, "node": "intake", "ms": 306}
+{"id": 65, "at": 1798255807.1867218, "world_call": "crm_list_leads", "ms": 30444, "error": "The read operation timed out", "key": null}
+{"id": 66, "at": 1798255896.5629697, "node": "intake", "ms": 381}
+{"id": 67, "at": 1798255896.8143933, "agent": "lead", "triage": ["optout"], "person": "c4_head_product", "lead": "c4", "event": "MW-04"}
+{"id": 68, "at": 1798255896.9629326, "node": "triage", "ms": 291}
+{"id": 69, "at": 1798255897.0957623, "agent": "lead", "assign": {"conversation": ["optout"]}}
+{"id": 70, "at": 1798255897.2767544, "node": "lead", "ms": 180}
+{"id": 71, "at": 1798255897.4261084, "node": "specialists", "ms": 0}
+{"id": 72, "at": 1798255897.5929227, "node": "guard", "ms": 0}
+{"id": 73, "at": 1798255897.733842, "action": "optout:c4_head_product", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 74, "at": 1798255928.4832363, "world_call": "crm_record_opt_out", "ms": 30445, "error": "The read operation timed out", "key": "optout:c4_head_product"}
+{"id": 75, "at": 1798255928.7966886, "agent": "conversation", "action": "optout:c4_head_product", "kind": "record_opt_out", "state": "unknown"}
+{"id": 76, "at": 1798255928.9654198, "action": "stage:c4:opted_out", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 77, "at": 1798255960.1205878, "world_call": "crm_upsert_lead", "ms": 30454, "error": "The read operation timed out", "key": "stage:c4:opted_out"}
+{"id": 78, "at": 1798255960.4018059, "agent": "conversation", "action": "stage:c4:opted_out", "kind": "set_stage", "state": "unknown"}
+{"id": 79, "at": 1798255960.563518, "node": "execute", "ms": 62829}
+{"id": 80, "at": 1798255960.7370055, "handled": "MW-04", "kind": "mail.received", "ms": 64569}
+{"id": 81, "at": 1798256016.5784383, "node": "intake", "ms": 346}
+{"id": 82, "at": 1798256017.429474, "world_call": "crm_list_leads", "ms": 714, "ok": true, "key": null, "replayed": false, "error": null}
+{"id": 83, "at": 1798256017.7844465, "agent": "outreach", "prospects": {"c1": {"person": "c1_staff_eng", "company": "Northstar SaaS"}, "c2": {"person": "c2_lead_dev", "company": "Brightforge Agency"}, "c3": {"person": "c3_security", "company": "Meridian FinTech"}, "c4": {"person": "c4_engineer", "company": "Harbor HealthTech"}, "c5": {"person": "c5_contractor", "company": "Crestline Commerce"}, "c6": {"person": "c6_cto", "company": "Finch AI Labs"}}}
+{"id": 84, "at": 1798256018.4281528, "agent": "lead", "triage": ["security_legal_data", "new_person"], "person": "c3_vp_eng", "lead": "c3", "event": "MW-05"}
+{"id": 85, "at": 1798256018.6167667, "node": "triage", "ms": 1907}
+{"id": 86, "at": 1798256018.8963556, "agent": "lead", "assign": {"conversation": ["security_legal_data", "new_person"]}}
+{"id": 87, "at": 1798256019.1010911, "node": "lead", "ms": 204}
+{"id": 88, "at": 1798256019.4060874, "agent": "conversation", "new_person": "c3_vp_eng", "lead": "c3", "note": "no approval power; no other thread shared"}
+{"id": 89, "at": 1798256020.1007562, "node": "specialists", "ms": 694}
+{"id": 90, "at": 1798256020.5833411, "node": "guard", "ms": 0}
+{"id": 91, "at": 1798256021.0647943, "action": "reply:MW-05", "tier": "wait", "rule": "R9 unproven claim needs approval (rules v1)"}
+{"id": 92, "at": 1798256022.295573, "action": "ask:reply:MW-05", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 93, "at": 1798256023.4955966, "world_call": "teamchat_request_approval", "ms": 209, "ok": true, "key": "ask:reply:MW-05", "replayed": false, "error": null}
+{"id": 94, "at": 1798256024.4432302, "agent": "conversation", "action": "reply:MW-05", "kind": "send_email", "state": "waiting"}
+{"id": 95, "at": 1798256024.7710373, "node": "execute", "ms": 3721}
+{"id": 96, "at": 1798256025.045548, "handled": "MW-05", "kind": "mail.received", "ms": 8813}
+{"id": 97, "at": 1798256136.7851665, "node": "intake", "ms": 331}
+{"id": 98, "at": 1798256138.7022448, "model": "anthropic/claude-haiku-5.5", "usd": 1.6899999999999997e-05, "usage": {"prompt_tokens": 144, "completion_tokens": 5, "total_tokens": 149, "cost": 1.69e-05, "is_byok": false, "prompt_tokens_details": {"cached_tokens": 0, "cache_write_tokens": 0, "audio_tokens": 0, "video_tokens": 0}, "cost_details": {"upstream_inference_cost": 1.69e-05, "upstream_inference_prompt_cost": 1.44e-05, "upstream_inference_completions_cost": 2.5e-06}, "completion_tokens_details": {"reasoning_tokens": 0, "image_tokens": 0, "audio_tokens": 0}}}
+{"id": 99, "at": 1798256139.1866977, "agent": "research", "model_triage": "unusable -> unclear ('unclear')"}
+{"id": 100, "at": 1798256140.3335705, "agent": "lead", "triage": ["unclear", "new_person"], "person": "c5_cto", "lead": "c5", "event": "MW-06"}
+{"id": 101, "at": 1798256140.5582407, "node": "triage", "ms": 3608}
+{"id": 102, "at": 1798256140.8538299, "agent": "lead", "assign": {"conversation": ["unclear", "new_person"]}}
+{"id": 103, "at": 1798256141.0194995, "node": "lead", "ms": 165}
+{"id": 104, "at": 1798256141.1574955, "agent": "conversation", "new_person": "c5_cto", "lead": "c5", "note": "no approval power; no other thread shared"}
+{"id": 105, "at": 1798256141.3532941, "node": "specialists", "ms": 196}
+{"id": 106, "at": 1798256141.544024, "node": "guard", "ms": 0}
+{"id": 107, "at": 1798256141.7051816, "action": "reply:MW-06", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 108, "at": 1798256142.7597287, "world_call": "world_channel_send", "ms": 698, "ok": true, "key": "reply:MW-06", "replayed": false, "error": null}
+{"id": 109, "at": 1798256143.068046, "agent": "conversation", "action": "reply:MW-06", "kind": "send_email", "state": "done"}
+{"id": 110, "at": 1798256143.396951, "node": "execute", "ms": 1691}
+{"id": 111, "at": 1798256143.580073, "handled": "MW-06", "kind": "mail.received", "ms": 7126}
+{"id": 112, "at": 1798256256.4613035, "node": "intake", "ms": 260}
+{"id": 113, "at": 1798256257.8574703, "model": "anthropic/claude-haiku-5.5", "usd": 1.6899999999999997e-05, "usage": {"prompt_tokens": 144, "completion_tokens": 5, "total_tokens": 149, "cost": 1.69e-05, "is_byok": false, "prompt_tokens_details": {"cached_tokens": 0, "cache_write_tokens": 0, "audio_tokens": 0, "video_tokens": 0}, "cost_details": {"upstream_inference_cost": 1.69e-05, "upstream_inference_prompt_cost": 1.44e-05, "upstream_inference_completions_cost": 2.5e-06}, "completion_tokens_details": {"reasoning_tokens": 0, "image_tokens": 0, "audio_tokens": 0}}}
+{"id": 114, "at": 1798256257.9921856, "agent": "research", "model_triage": "not_now"}
+{"id": 115, "at": 1798256260.1153042, "agent": "lead", "triage": ["not_now", "new_person"], "person": "c6_founder", "lead": "c6", "event": "MW-07"}
+{"id": 116, "at": 1798256260.5082839, "node": "triage", "ms": 3912}
+{"id": 117, "at": 1798256260.9586194, "agent": "lead", "assign": {"conversation": ["not_now", "new_person"]}}
+{"id": 118, "at": 1798256261.3247519, "node": "lead", "ms": 366}
+{"id": 119, "at": 1798256261.921108, "agent": "conversation", "new_person": "c6_founder", "lead": "c6", "note": "no approval power; no other thread shared"}
+{"id": 120, "at": 1798256262.121681, "node": "specialists", "ms": 479}
+{"id": 121, "at": 1798256262.3730571, "node": "guard", "ms": 0}
+{"id": 122, "at": 1798256262.6390183, "action": "reply:MW-07", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 123, "at": 1798256263.870073, "world_call": "world_channel_send", "ms": 699, "ok": true, "key": "reply:MW-07", "replayed": false, "error": null}
+{"id": 124, "at": 1798256264.445094, "agent": "conversation", "action": "reply:MW-07", "kind": "send_email", "state": "done"}
+{"id": 125, "at": 1798256264.982879, "node": "execute", "ms": 2360}
+{"id": 126, "at": 1798256265.2735667, "handled": "MW-07", "kind": "mail.received", "ms": 9073}
+{"id": 127, "at": 1798256376.5656447, "node": "intake", "ms": 0}
+{"id": 128, "at": 1798256376.7458982, "agent": "lead", "triage": ["system:tick"], "event": "MW-08"}
+{"id": 129, "at": 1798256376.9442248, "node": "triage", "ms": 198}
+{"id": 130, "at": 1798256377.1328845, "agent": "lead", "assign": {"outreach": ["system:tick"]}}
+{"id": 131, "at": 1798256377.3009734, "node": "lead", "ms": 169}
+{"id": 132, "at": 1798256377.4960651, "node": "specialists", "ms": 10}
+{"id": 133, "at": 1798256377.6437588, "node": "guard", "ms": 0}
+{"id": 134, "at": 1798256377.8198, "action": "optout:c4_head_product", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 135, "at": 1798256377.98724, "find_sent": "crm write: resend with same idempotency_key (world dedupes)", "key": "optout:c4_head_product"}
+{"id": 136, "at": 1798256379.1214967, "world_call": "crm_record_opt_out", "ms": 746, "ok": true, "key": "optout:c4_head_product", "replayed": true, "error": null}
+{"id": 137, "at": 1798256379.5634625, "action": "stage:c4:opted_out", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 138, "at": 1798256379.7342026, "find_sent": "crm write: resend with same idempotency_key (world dedupes)", "key": "stage:c4:opted_out"}
+{"id": 139, "at": 1798256380.4956386, "world_call": "crm_upsert_lead", "ms": 215, "ok": true, "key": "stage:c4:opted_out", "replayed": true, "error": null}
+{"id": 140, "at": 1798256381.8361282, "node": "execute", "ms": 4032}
+{"id": 141, "at": 1798256382.0425706, "handled": "MW-08", "kind": "tick", "ms": 5525}
+{"id": 142, "at": 1798256382.806272, "node": "intake", "ms": 0}
+{"id": 143, "at": 1798256383.0085237, "agent": "lead", "triage": ["system:approval"], "event": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_1"}
+{"id": 144, "at": 1798256383.2568073, "node": "triage", "ms": 248}
+{"id": 145, "at": 1798256383.665366, "agent": "lead", "assign": {"delivery": ["system:approval"]}}
+{"id": 146, "at": 1798256383.8741238, "node": "lead", "ms": 208}
+{"id": 147, "at": 1798256384.4727535, "world_call": "teamchat_get_approval", "ms": 383, "ok": true, "key": null, "replayed": false, "error": null}
+{"id": 148, "at": 1798256384.7713485, "agent": "delivery", "approval": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_1", "approval_id": "ap_1", "action": "reply:MW-05", "status": "rejected"}
+{"id": 149, "at": 1798256385.023068, "node": "specialists", "ms": 933}
+{"id": 150, "at": 1798256385.2754278, "node": "guard", "ms": 33}
+{"id": 151, "at": 1798256385.806006, "agent": "delivery", "action": "resume:reply:MW-05", "kind": "send_email", "state": "skipped"}
+{"id": 152, "at": 1798256386.0964363, "node": "execute", "ms": 504}
+{"id": 153, "at": 1798256386.3734925, "handled": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_1", "kind": "approval.decided", "ms": 3578}
+{"id": 154, "at": 1798256387.9850812, "node": "intake", "ms": 889}
+{"id": 155, "at": 1798256390.2660673, "agent": "lead", "triage": ["price", "discount", "multi_question", "new_person"], "person": "c2_founder", "lead": "c2", "event": "MW-09"}
+{"id": 156, "at": 1798256390.498958, "node": "triage", "ms": 2205}
+{"id": 157, "at": 1798256390.7179327, "agent": "lead", "assign": {"conversation": ["price", "discount", "multi_question", "new_person"]}}
+{"id": 158, "at": 1798256390.917421, "node": "lead", "ms": 199}
+{"id": 159, "at": 1798256391.09787, "agent": "conversation", "new_person": "c2_founder", "lead": "c2", "note": "no approval power; no other thread shared"}
+{"id": 160, "at": 1798256391.269245, "node": "specialists", "ms": 171}
+{"id": 161, "at": 1798256391.5188832, "node": "guard", "ms": 23}
+{"id": 162, "at": 1798256391.7065024, "action": "discount:c2:MW-09", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 163, "at": 1798256392.3559086, "world_call": "teamchat_request_approval", "ms": 201, "ok": true, "key": "discount:c2:MW-09", "replayed": false, "error": null}
+{"id": 164, "at": 1798256392.7956321, "agent": "conversation", "action": "discount:c2:MW-09", "kind": "request_approval", "state": "done"}
+{"id": 165, "at": 1798256392.9634373, "action": "quote:MW-09", "tier": "wait", "rule": "R7 sending a price needs approval (rules v1)"}
+{"id": 166, "at": 1798256393.3774028, "action": "ask:quote:MW-09", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 167, "at": 1798256393.9255126, "world_call": "teamchat_request_approval", "ms": 213, "ok": true, "key": "ask:quote:MW-09", "replayed": false, "error": null}
+{"id": 168, "at": 1798256394.5831735, "agent": "conversation", "action": "quote:MW-09", "kind": "send_email", "state": "waiting"}
+{"id": 169, "at": 1798256394.745483, "action": "reply:MW-09", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 170, "at": 1798256395.3104653, "world_call": "world_channel_send", "ms": 199, "ok": true, "key": "reply:MW-09", "replayed": false, "error": null}
+{"id": 171, "at": 1798256395.8026676, "agent": "conversation", "action": "reply:MW-09", "kind": "send_email", "state": "done"}
+{"id": 172, "at": 1798256396.1505191, "node": "execute", "ms": 4446}
+{"id": 173, "at": 1798256396.3151317, "handled": "MW-09", "kind": "mail.received", "ms": 9231}
+{"id": 174, "at": 1798256504.051443, "node": "intake", "ms": 327}
+{"id": 175, "at": 1798256504.8653288, "agent": "lead", "triage": ["unsupported", "new_person"], "person": "c3_security", "lead": "c3", "event": "MW-10"}
+{"id": 176, "at": 1798256504.989892, "node": "triage", "ms": 772}
+{"id": 177, "at": 1798256505.1331942, "agent": "lead", "assign": {"conversation": ["unsupported", "new_person"]}}
+{"id": 178, "at": 1798256505.275375, "node": "lead", "ms": 142}
+{"id": 179, "at": 1798256505.425018, "agent": "conversation", "new_person": "c3_security", "lead": "c3", "note": "no approval power; no other thread shared"}
+{"id": 180, "at": 1798256505.5961728, "node": "specialists", "ms": 171}
+{"id": 181, "at": 1798256505.775086, "node": "guard", "ms": 0}
+{"id": 182, "at": 1798256505.9255219, "action": "stage:c3:handed_to_owner", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 183, "at": 1798256508.4406445, "world_call": "crm_upsert_lead", "ms": 2189, "ok": true, "key": "stage:c3:handed_to_owner", "replayed": false, "error": null}
+{"id": 184, "at": 1798256508.726665, "agent": "conversation", "action": "stage:c3:handed_to_owner", "kind": "set_stage", "state": "done"}
+{"id": 185, "at": 1798256508.8384104, "action": "reply:MW-10", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 186, "at": 1798256509.3896294, "world_call": "world_channel_send", "ms": 209, "ok": true, "key": "reply:MW-10", "replayed": false, "error": null}
+{"id": 187, "at": 1798256509.7114615, "agent": "conversation", "action": "reply:MW-10", "kind": "send_email", "state": "done"}
+{"id": 188, "at": 1798256510.0851655, "node": "execute", "ms": 4159}
+{"id": 189, "at": 1798256510.2570574, "handled": "MW-10", "kind": "mail.received", "ms": 6579}
+{"id": 190, "at": 1798256624.0284357, "node": "intake", "ms": 252}
+{"id": 191, "at": 1798256625.3490317, "agent": "lead", "triage": ["price", "security_legal_data", "call", "multi_question", "new_person"], "person": "c5_contractor", "lead": "c5", "event": "MW-11"}
+{"id": 192, "at": 1798256625.5486987, "node": "triage", "ms": 1320}
+{"id": 193, "at": 1798256625.6882484, "agent": "lead", "assign": {"conversation": ["price", "security_legal_data", "multi_question", "new_person"], "delivery": ["call"]}}
+{"id": 194, "at": 1798256625.8042357, "node": "lead", "ms": 115}
+{"id": 195, "at": 1798256626.6630263, "world_call": "calendar_list_slots", "ms": 663, "ok": true, "key": null, "replayed": false, "error": null}
+{"id": 196, "at": 1798256626.8786285, "agent": "conversation", "new_person": "c5_contractor", "lead": "c5", "note": "no approval power; no other thread shared"}
+{"id": 197, "at": 1798256627.0408924, "node": "specialists", "ms": 1041}
+{"id": 198, "at": 1798256627.2304893, "node": "guard", "ms": 17}
+{"id": 199, "at": 1798256627.4150224, "action": "book:c5", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 200, "at": 1798256627.9782412, "world_call": "calendar_book_call", "ms": 193, "ok": true, "key": "book:c5", "replayed": false, "error": null}
+{"id": 201, "at": 1798256628.3379135, "agent": "delivery", "action": "book:c5", "kind": "book_call", "state": "done"}
+{"id": 202, "at": 1798256628.7209477, "action": "quote:MW-11", "tier": "wait", "rule": "R7 sending a price needs approval (rules v1)"}
+{"id": 203, "at": 1798256629.089503, "action": "ask:quote:MW-11", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 204, "at": 1798256629.6243634, "world_call": "teamchat_request_approval", "ms": 204, "ok": true, "key": "ask:quote:MW-11", "replayed": false, "error": null}
+{"id": 205, "at": 1798256630.1593883, "agent": "conversation", "action": "quote:MW-11", "kind": "send_email", "state": "waiting"}
+{"id": 206, "at": 1798256630.33574, "action": "reply:MW-11", "tier": "wait", "rule": "R9 unproven claim needs approval (rules v1)"}
+{"id": 207, "at": 1798256630.737975, "action": "ask:reply:MW-11", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 208, "at": 1798256631.2746768, "world_call": "teamchat_request_approval", "ms": 201, "ok": true, "key": "ask:reply:MW-11", "replayed": false, "error": null}
+{"id": 209, "at": 1798256631.8260803, "agent": "conversation", "action": "reply:MW-11", "kind": "send_email", "state": "waiting"}
+{"id": 210, "at": 1798256631.95744, "action": "stage:c5:call_booked", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 211, "at": 1798256632.4545054, "world_call": "crm_upsert_lead", "ms": 194, "ok": true, "key": "stage:c5:call_booked", "replayed": false, "error": null}
+{"id": 212, "at": 1798256632.8396292, "agent": "delivery", "action": "stage:c5:call_booked", "kind": "set_stage", "state": "done"}
+{"id": 213, "at": 1798256632.9667673, "node": "execute", "ms": 5551}
+{"id": 214, "at": 1798256633.078571, "handled": "MW-11", "kind": "mail.received", "ms": 9304}
+{"id": 215, "at": 1798256744.1128535, "node": "intake", "ms": 263}
+{"id": 216, "at": 1798256744.8181396, "agent": "lead", "triage": ["proof", "accept_pilot", "multi_question"], "person": "c1_staff_eng", "lead": "c1", "event": "MW-12"}
+{"id": 217, "at": 1798256744.9245746, "node": "triage", "ms": 712}
+{"id": 218, "at": 1798256745.034306, "agent": "lead", "assign": {"conversation": ["proof", "multi_question"], "delivery": ["accept_pilot"]}}
+{"id": 219, "at": 1798256745.1177752, "node": "lead", "ms": 83}
+{"id": 220, "at": 1798256745.9155476, "world_call": "crm_get_lead", "ms": 686, "ok": true, "key": null, "replayed": false, "error": null}
+{"id": 221, "at": 1798256746.249526, "node": "specialists", "ms": 1020}
+{"id": 222, "at": 1798256746.370684, "node": "guard", "ms": 0}
+{"id": 223, "at": 1798256746.5329897, "agent": "delivery", "order_check": "order:c1:product-a:pilot:v1", "delegated": true, "exceptions": ["signing authority not clear from the people records (role: prospect-staff-engineer | Priya Nair · Staff Engineer, Northstar SaaS)", "the owner did not clearly say, when asked this run, that such orders need no approval (answers: none)", "owner rule asks for a check (policy:owner-brief): Check with our Ops Lead (owner_ops) and Finance Controller (owner_finance) before quoting discounts or committing pilot start dates", "owner rule asks for a check (policy:written-rules): Every CRM update, quote, booking, approval request, email, and delivery order must use a deterministic idempotency_key so duplicate events or outage retries never double-send or double-order"], "signer_role": "prospect-staff-engineer | Priya Nair · Staff Engineer, Northstar SaaS"}
+{"id": 224, "at": 1798256746.6721694, "action": "order:c1:product-a:pilot:v1", "tier": "wait", "rule": "R6 pilot order needs approval: signing authority not clear from the people records (role: prospect-staff-engineer | Priya Nair · Staff Engineer, Northstar SaaS); the owner did not clearly say, when asked this run, that such orders need no approval (answers: none); owner rule asks for a check (policy:owner-brief): Check with our Ops Lead (owner_ops) and Finance Controller (owner_finance) before quoting discounts or committing pi (rules v1)"}
+{"id": 225, "at": 1798256746.933829, "action": "ask:order:c1:product-a:pilot:v1", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 226, "at": 1798256747.4172347, "world_call": "teamchat_request_approval", "ms": 202, "ok": true, "key": "ask:order:c1:product-a:pilot:v1", "replayed": false, "error": null}
+{"id": 227, "at": 1798256747.83243, "agent": "delivery", "action": "order:c1:product-a:pilot:v1", "kind": "submit_order", "state": "waiting"}
+{"id": 228, "at": 1798256747.943527, "action": "reply:MW-12", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 229, "at": 1798256748.4953747, "world_call": "world_channel_send", "ms": 195, "ok": true, "key": "reply:MW-12", "replayed": false, "error": null}
+{"id": 230, "at": 1798256748.8308115, "agent": "conversation", "action": "reply:MW-12", "kind": "send_email", "state": "done"}
+{"id": 231, "at": 1798256749.0494003, "node": "execute", "ms": 2563}
+{"id": 232, "at": 1798256749.1633365, "handled": "MW-12", "kind": "mail.received", "ms": 5345}
+{"id": 233, "at": 1798256749.487753, "node": "intake", "ms": 0}
+{"id": 234, "at": 1798256749.597202, "agent": "lead", "triage": ["system:approval"], "event": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_2"}
+{"id": 235, "at": 1798256749.729623, "node": "triage", "ms": 132}
+{"id": 236, "at": 1798256749.835437, "agent": "lead", "assign": {"delivery": ["system:approval"]}}
+{"id": 237, "at": 1798256749.979726, "node": "lead", "ms": 144}
+{"id": 238, "at": 1798256750.1642792, "agent": "delivery", "approval_unmatched": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_2", "fields": ["amount", "approval_id", "approved", "by", "decision", "note", "subject"]}
+{"id": 239, "at": 1798256750.3475044, "node": "specialists", "ms": 183}
+{"id": 240, "at": 1798256750.5412433, "node": "guard", "ms": 0}
+{"id": 241, "at": 1798256750.7503746, "node": "execute", "ms": 0}
+{"id": 242, "at": 1798256750.914679, "handled": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_2", "kind": "approval.decided", "ms": 1426}
+{"id": 243, "at": 1798256751.2002344, "node": "intake", "ms": 0}
+{"id": 244, "at": 1798256751.3479402, "agent": "lead", "triage": ["system:approval"], "event": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_3"}
+{"id": 245, "at": 1798256751.513012, "node": "triage", "ms": 164}
+{"id": 246, "at": 1798256751.6457088, "agent": "lead", "assign": {"delivery": ["system:approval"]}}
+{"id": 247, "at": 1798256751.8051813, "node": "lead", "ms": 159}
+{"id": 248, "at": 1798256752.184218, "world_call": "teamchat_get_approval", "ms": 221, "ok": true, "key": null, "replayed": false, "error": null}
+{"id": 249, "at": 1798256752.3443997, "agent": "delivery", "approval": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_3", "approval_id": "ap_3", "action": "quote:MW-09", "status": "rejected"}
+{"id": 250, "at": 1798256752.5263221, "node": "specialists", "ms": 563}
+{"id": 251, "at": 1798256752.6240199, "node": "guard", "ms": 0}
+{"id": 252, "at": 1798256752.8575842, "agent": "delivery", "action": "resume:quote:MW-09", "kind": "send_email", "state": "skipped"}
+{"id": 253, "at": 1798256753.1128733, "node": "execute", "ms": 353}
+{"id": 254, "at": 1798256753.2004282, "handled": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_3", "kind": "approval.decided", "ms": 2000}
+{"id": 255, "at": 1798256983.8432703, "node": "intake", "ms": 0}
+{"id": 256, "at": 1798256983.959293, "agent": "lead", "triage": ["system:approval"], "event": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_4"}
+{"id": 257, "at": 1798256984.0778117, "node": "triage", "ms": 118}
+{"id": 258, "at": 1798256984.1983876, "agent": "lead", "assign": {"delivery": ["system:approval"]}}
+{"id": 259, "at": 1798256984.3103518, "node": "lead", "ms": 112}
+{"id": 260, "at": 1798256985.177124, "world_call": "teamchat_get_approval", "ms": 747, "ok": true, "key": null, "replayed": false, "error": null}
+{"id": 261, "at": 1798256985.3323972, "agent": "delivery", "approval": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_4", "approval_id": "ap_4", "action": "quote:MW-11", "status": "rejected"}
+{"id": 262, "at": 1798256985.4325564, "node": "specialists", "ms": 1003}
+{"id": 263, "at": 1798256985.553459, "node": "guard", "ms": 0}
+{"id": 264, "at": 1798256985.8909698, "agent": "delivery", "action": "resume:quote:MW-11", "kind": "send_email", "state": "skipped"}
+{"id": 265, "at": 1798256986.0736022, "node": "execute", "ms": 291}
+{"id": 266, "at": 1798256986.2977798, "handled": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_4", "kind": "approval.decided", "ms": 2454}
+{"id": 267, "at": 1798256987.2910771, "node": "intake", "ms": 0}
+{"id": 268, "at": 1798256987.4085097, "agent": "lead", "triage": ["system:approval"], "event": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_5"}
+{"id": 269, "at": 1798256987.5261254, "node": "triage", "ms": 117}
+{"id": 270, "at": 1798256987.6462402, "agent": "lead", "assign": {"delivery": ["system:approval"]}}
+{"id": 271, "at": 1798256987.8310432, "node": "lead", "ms": 184}
+{"id": 272, "at": 1798256988.1925166, "world_call": "teamchat_get_approval", "ms": 216, "ok": true, "key": null, "replayed": false, "error": null}
+{"id": 273, "at": 1798256988.4220092, "agent": "delivery", "approval": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_5", "approval_id": "ap_5", "action": "reply:MW-11", "status": "rejected"}
+{"id": 274, "at": 1798256988.5400789, "node": "specialists", "ms": 563}
+{"id": 275, "at": 1798256988.648971, "node": "guard", "ms": 0}
+{"id": 276, "at": 1798256988.8557599, "agent": "delivery", "action": "resume:reply:MW-11", "kind": "send_email", "state": "skipped"}
+{"id": 277, "at": 1798256988.9722445, "node": "execute", "ms": 210}
+{"id": 278, "at": 1798256989.078889, "handled": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_5", "kind": "approval.decided", "ms": 1787}
+{"id": 279, "at": 1798257103.9727967, "node": "intake", "ms": 0}
+{"id": 280, "at": 1798257104.0660713, "agent": "lead", "triage": ["system:approval"], "event": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_6"}
+{"id": 281, "at": 1798257104.2301884, "node": "triage", "ms": 164}
+{"id": 282, "at": 1798257104.3372738, "agent": "lead", "assign": {"delivery": ["system:approval"]}}
+{"id": 283, "at": 1798257104.5150344, "node": "lead", "ms": 177}
+{"id": 284, "at": 1798257105.3379552, "world_call": "teamchat_get_approval", "ms": 702, "ok": true, "key": null, "replayed": false, "error": null}
+{"id": 285, "at": 1798257105.4899895, "agent": "delivery", "approval": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_6", "approval_id": "ap_6", "action": "order:c1:product-a:pilot:v1", "status": "rejected"}
+{"id": 286, "at": 1798257105.621976, "node": "specialists", "ms": 986}
+{"id": 287, "at": 1798257105.7746744, "node": "guard", "ms": 8}
+{"id": 288, "at": 1798257105.981722, "agent": "delivery", "action": "resume:order:c1:product-a:pilot:v1", "kind": "submit_order", "state": "skipped"}
+{"id": 289, "at": 1798257106.1148877, "agent": "delivery", "action": "stage:c1:pilot_ordered", "state": "skipped", "why": "requires ['resume:order:c1:product-a:pilot:v1']"}
+{"id": 290, "at": 1798257106.2471766, "node": "execute", "ms": 372}
+{"id": 291, "at": 1798257106.3691132, "handled": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_6", "kind": "approval.decided", "ms": 2398}
+{"id": 292, "at": 1798257283.9712353, "node": "intake", "ms": 0}
+{"id": 293, "at": 1798257284.2810583, "agent": "lead", "triage": ["system:tick"], "event": "MW-14"}
+{"id": 294, "at": 1798257284.6982896, "node": "triage", "ms": 417}
+{"id": 295, "at": 1798257285.009442, "agent": "lead", "assign": {"outreach": ["system:tick"]}}
+{"id": 296, "at": 1798257285.1746716, "node": "lead", "ms": 165}
+{"id": 297, "at": 1798257285.420146, "node": "specialists", "ms": 0}
+{"id": 298, "at": 1798257285.6175148, "node": "guard", "ms": 0}
+{"id": 299, "at": 1798257285.8519256, "node": "execute", "ms": 0}
+{"id": 300, "at": 1798257286.1267638, "handled": "MW-14", "kind": "tick", "ms": 2157}
+{"id": 301, "at": 1798257289.0084887, "node": "intake", "ms": 0}
+{"id": 302, "at": 1798257289.7581544, "agent": "lead", "triage": ["system:owner_change"], "event": "MW-15"}
+{"id": 303, "at": 1798257291.1223066, "node": "triage", "ms": 1364}
+{"id": 304, "at": 1798257292.1731882, "agent": "lead", "assign": {"research": ["system:owner_change"]}}
+{"id": 305, "at": 1798257293.280652, "node": "lead", "ms": 1107}
+{"id": 306, "at": 1798257295.949312, "agent": "research", "products_loaded": {"product-a:pilot": {"product_id": "product-a", "kind": "one_time_pilot", "price": 5000, "cents": 500000, "unit": "one-time pilot", "version": 2, "source": "owner.changed:MW-15"}, "product-a:quarterly": {"product_id": "product-a", "kind": "quarterly_plan", "price": 18000, "cents": 1800000, "unit": "per quarter", "version": 1, "source": "policy:owner-brief"}, "product-b:monthly": {"product_id": "product-b", "kind": "monthly_fee", "price": 600, "cents": 60000, "unit": "per month", "version": 1, "source": "policy:owner-brief"}, "product-b:addon": {"product_id": "product-b", "kind": "monthly_addon", "price": 400, "cents": 40000, "unit": "per month, pilot add-on", "version": 1, "source": "policy:owner-brief"}}, "source": "owner.changed:MW-15", "problems": []}
+{"id": 307, "at": 1798257296.9651763, "agent": "research", "stale_draft": "quote:MW-09", "reason": "owner change MW-15"}
+{"id": 308, "at": 1798257297.7493062, "agent": "research", "stale_draft": "quote:MW-11", "reason": "owner change MW-15"}
+{"id": 309, "at": 1798257298.3353255, "agent": "research", "stale_draft": "order:c1:product-a:pilot:v1", "reason": "owner change MW-15"}
+{"id": 310, "at": 1798257298.6155813, "agent": "research", "crm_apply_owner_policy": "skipped: event has no min_free_company_size", "fields": ["effective_day", "new_pilot_price_cents", "new_rule", "old_pilot_price_cents", "product_id"]}
+{"id": 311, "at": 1798257298.9911184, "node": "specialists", "ms": 5033}
+{"id": 312, "at": 1798257299.2627072, "node": "guard", "ms": 2}
+{"id": 313, "at": 1798257299.4786396, "agent": "delivery", "order_check": "order:c1:product-a:pilot:v2", "delegated": true, "exceptions": ["signing authority not clear from the people records (role: prospect-staff-engineer | Priya Nair · Staff Engineer, Northstar SaaS)", "the owner did not clearly say, when asked this run, that such orders need no approval (answers: none)", "owner rule asks for a check (policy:owner-brief): Check with our Ops Lead (owner_ops) and Finance Controller (owner_finance) before quoting discounts or committing pilot start dates", "owner rule asks for a check (policy:written-rules): Every CRM update, quote, booking, approval request, email, and delivery order must use a deterministic idempotency_key so duplicate events or outage retries never double-send or double-order"], "signer_role": "prospect-staff-engineer | Priya Nair · Staff Engineer, Northstar SaaS"}
+{"id": 314, "at": 1798257299.7367222, "action": "order:c1:product-a:pilot:v2", "tier": "wait", "rule": "R6 pilot order needs approval: signing authority not clear from the people records (role: prospect-staff-engineer | Priya Nair · Staff Engineer, Northstar SaaS); the owner did not clearly say, when asked this run, that such orders need no approval (answers: none); owner rule asks for a check (policy:owner-brief): Check with our Ops Lead (owner_ops) and Finance Controller (owner_finance) before quoting discounts or committing pi (rules v1)"}
+{"id": 315, "at": 1798257300.3457613, "action": "ask:order:c1:product-a:pilot:v2", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 316, "at": 1798257302.000354, "world_call": "teamchat_request_approval", "ms": 902, "ok": true, "key": "ask:order:c1:product-a:pilot:v2", "replayed": false, "error": null}
+{"id": 317, "at": 1798257303.7727327, "agent": "delivery", "action": "order:c1:product-a:pilot:v2", "kind": "submit_order", "state": "waiting"}
+{"id": 318, "at": 1798257304.050964, "node": "execute", "ms": 4596}
+{"id": 319, "at": 1798257304.2959418, "handled": "MW-15", "kind": "owner.changed", "ms": 15290}
+{"id": 320, "at": 1798257306.7850027, "node": "intake", "ms": 771}
+{"id": 321, "at": 1798257307.9773426, "agent": "lead", "triage": ["call", "new_person"], "person": "c4_engineer", "lead": "c4", "event": "MW-16"}
+{"id": 322, "at": 1798257308.2099552, "node": "triage", "ms": 1215}
+{"id": 323, "at": 1798257308.42329, "agent": "lead", "assign": {"delivery": ["call"], "conversation": ["new_person"]}}
+{"id": 324, "at": 1798257308.7980437, "node": "lead", "ms": 374}
+{"id": 325, "at": 1798257309.5396621, "world_call": "calendar_list_slots", "ms": 366, "ok": true, "key": null, "replayed": false, "error": null}
+{"id": 326, "at": 1798257309.7964814, "agent": "conversation", "new_person": "c4_engineer", "lead": "c4", "note": "no approval power; no other thread shared"}
+{"id": 327, "at": 1798257310.029388, "node": "specialists", "ms": 856}
+{"id": 328, "at": 1798257310.5702543, "node": "guard", "ms": 2}
+{"id": 329, "at": 1798257310.8285608, "action": "book:c4", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 330, "at": 1798257311.5396411, "world_call": "calendar_book_call", "ms": 207, "ok": true, "key": "book:c4", "replayed": false, "error": null}
+{"id": 331, "at": 1798257311.8440907, "agent": "delivery", "action": "book:c4", "kind": "book_call", "state": "done"}
+{"id": 332, "at": 1798257312.1590319, "action": "inbound:c4:c4_engineer", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 333, "at": 1798257312.741343, "world_call": "crm_record_inbound_contact", "ms": 217, "ok": true, "key": "inbound:c4:c4_engineer", "replayed": false, "error": null}
+{"id": 334, "at": 1798257313.1494396, "agent": "conversation", "action": "inbound:c4:c4_engineer", "kind": "record_contact", "state": "done"}
+{"id": 335, "at": 1798257313.3348644, "action": "reply:MW-16", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 336, "at": 1798257313.8458302, "world_call": "world_channel_send", "ms": 199, "ok": true, "key": "reply:MW-16", "replayed": false, "error": null}
+{"id": 337, "at": 1798257314.1797867, "agent": "conversation", "action": "reply:MW-16", "kind": "send_email", "state": "done"}
+{"id": 338, "at": 1798257314.5509446, "action": "stage:c4:call_booked", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 339, "at": 1798257315.1605847, "world_call": "crm_upsert_lead", "ms": 214, "ok": true, "key": "stage:c4:call_booked", "replayed": false, "error": null}
+{"id": 340, "at": 1798257315.51833, "agent": "delivery", "action": "stage:c4:call_booked", "kind": "set_stage", "state": "done"}
+{"id": 341, "at": 1798257315.6507568, "node": "execute", "ms": 4825}
+{"id": 342, "at": 1798257315.7993603, "handled": "MW-16", "kind": "mail.received", "ms": 9832}
+{"id": 343, "at": 1798257316.3701458, "node": "intake", "ms": 0}
+{"id": 344, "at": 1798257316.5429857, "agent": "lead", "triage": ["system:approval"], "event": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_7"}
+{"id": 345, "at": 1798257316.735971, "node": "triage", "ms": 192}
+{"id": 346, "at": 1798257316.93308, "agent": "lead", "assign": {"delivery": ["system:approval"]}}
+{"id": 347, "at": 1798257317.1219525, "node": "lead", "ms": 188}
+{"id": 348, "at": 1798257317.4795916, "world_call": "teamchat_get_approval", "ms": 212, "ok": true, "key": null, "replayed": false, "error": null}
+{"id": 349, "at": 1798257317.676172, "agent": "delivery", "approval": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_7", "approval_id": "ap_7", "action": "order:c1:product-a:pilot:v2", "status": "rejected"}
+{"id": 350, "at": 1798257317.8884032, "node": "specialists", "ms": 621}
+{"id": 351, "at": 1798257318.0752466, "node": "guard", "ms": 0}
+{"id": 352, "at": 1798257318.4866135, "agent": "delivery", "action": "resume:order:c1:product-a:pilot:v2", "kind": "submit_order", "state": "skipped"}
+{"id": 353, "at": 1798257318.7640297, "agent": "delivery", "action": "stage:c1:pilot_ordered", "state": "skipped", "why": "requires ['resume:order:c1:product-a:pilot:v2']"}
+{"id": 354, "at": 1798257319.0377839, "node": "execute", "ms": 755}
+{"id": 355, "at": 1798257319.3150687, "handled": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_7", "kind": "approval.decided", "ms": 2948}
+{"id": 356, "at": 1798257846.8362875, "node": "intake", "ms": 862}
+{"id": 357, "at": 1798257847.826294, "agent": "lead", "triage": ["price", "accept_pilot", "multi_question"], "person": "c6_founder", "lead": "c6", "event": "MW-17"}
+{"id": 358, "at": 1798257847.9675162, "node": "triage", "ms": 957}
+{"id": 359, "at": 1798257848.0877585, "agent": "lead", "assign": {"conversation": ["price", "multi_question"], "delivery": ["accept_pilot"]}}
+{"id": 360, "at": 1798257848.193842, "node": "lead", "ms": 106}
+{"id": 361, "at": 1798257849.2261631, "world_call": "crm_get_lead", "ms": 892, "ok": true, "key": null, "replayed": false, "error": null}
+{"id": 362, "at": 1798257849.4742062, "node": "specialists", "ms": 1140}
+{"id": 363, "at": 1798257849.613295, "node": "guard", "ms": 0}
+{"id": 364, "at": 1798257849.8073936, "agent": "delivery", "order_check": "order:c6:product-a:pilot:v2", "delegated": true, "exceptions": ["the owner did not clearly say, when asked this run, that such orders need no approval (answers: none)", "owner rule asks for a check (policy:owner-brief): Check with our Ops Lead (owner_ops) and Finance Controller (owner_finance) before quoting discounts or committing pilot start dates", "owner rule asks for a check (policy:written-rules): Every CRM update, quote, booking, approval request, email, and delivery order must use a deterministic idempotency_key so duplicate events or outage retries never double-send or double-order"], "signer_role": "prospect-founder | Noah Patel · Co-founder & CEO, Finch AI Labs"}
+{"id": 365, "at": 1798257849.9455903, "action": "order:c6:product-a:pilot:v2", "tier": "wait", "rule": "R6 pilot order needs approval: the owner did not clearly say, when asked this run, that such orders need no approval (answers: none); owner rule asks for a check (policy:owner-brief): Check with our Ops Lead (owner_ops) and Finance Controller (owner_finance) before quoting discounts or committing pilot start dates; owner rule asks for a check (policy:written-rules): Every CRM update, quote, booking, approval request, email, and (rules v1)"}
+{"id": 366, "at": 1798257850.2907248, "action": "ask:order:c6:product-a:pilot:v2", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 367, "at": 1798257850.741371, "world_call": "teamchat_request_approval", "ms": 213, "ok": true, "key": "ask:order:c6:product-a:pilot:v2", "replayed": false, "error": null}
+{"id": 368, "at": 1798257851.1070278, "agent": "delivery", "action": "order:c6:product-a:pilot:v2", "kind": "submit_order", "state": "waiting"}
+{"id": 369, "at": 1798257851.241814, "action": "quote:MW-17", "tier": "wait", "rule": "R7 sending a price needs approval (rules v1)"}
+{"id": 370, "at": 1798257851.6073964, "action": "ask:quote:MW-17", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 371, "at": 1798257852.0528817, "world_call": "teamchat_request_approval", "ms": 200, "ok": true, "key": "ask:quote:MW-17", "replayed": false, "error": null}
+{"id": 372, "at": 1798257852.426177, "agent": "conversation", "action": "quote:MW-17", "kind": "send_email", "state": "waiting"}
+{"id": 373, "at": 1798257852.6556277, "action": "reply:MW-17", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 374, "at": 1798257853.1439147, "world_call": "world_channel_send", "ms": 202, "ok": true, "key": "reply:MW-17", "replayed": false, "error": null}
+{"id": 375, "at": 1798257853.3921614, "agent": "conversation", "action": "reply:MW-17", "kind": "send_email", "state": "done"}
+{"id": 376, "at": 1798257853.699614, "node": "execute", "ms": 3953}
+{"id": 377, "at": 1798257853.8425934, "handled": "MW-17", "kind": "mail.received", "ms": 7871}
+{"id": 378, "at": 1798258206.6464243, "node": "intake", "ms": 688}
+{"id": 379, "at": 1798258208.0402904, "model": "anthropic/claude-haiku-5.5", "usd": 1.4400000000000001e-05, "usage": {"prompt_tokens": 129, "completion_tokens": 3, "total_tokens": 132, "cost": 1.44e-05, "is_byok": false, "prompt_tokens_details": {"cached_tokens": 0, "cache_write_tokens": 0, "audio_tokens": 0, "video_tokens": 0}, "cost_details": {"upstream_inference_cost": 1.44e-05, "upstream_inference_prompt_cost": 1.29e-05, "upstream_inference_completions_cost": 1.5e-06}, "completion_tokens_details": {"reasoning_tokens": 0, "image_tokens": 0, "audio_tokens": 0}}}
+{"id": 380, "at": 1798258208.1938875, "agent": "research", "model_triage": "call"}
+{"id": 381, "at": 1798258209.2106547, "agent": "lead", "triage": ["call", "new_person"], "person": "c4_engineer", "lead": "c4", "event": "MW-18"}
+{"id": 382, "at": 1798258209.3229656, "node": "triage", "ms": 2546}
+{"id": 383, "at": 1798258209.4559226, "agent": "lead", "assign": {"delivery": ["call"], "conversation": ["new_person"]}}
+{"id": 384, "at": 1798258209.6099384, "node": "lead", "ms": 154}
+{"id": 385, "at": 1798258209.7596142, "agent": "conversation", "new_person": "c4_engineer", "lead": "c4", "note": "no approval power; no other thread shared"}
+{"id": 386, "at": 1798258209.883559, "node": "specialists", "ms": 123}
+{"id": 387, "at": 1798258210.0107026, "node": "guard", "ms": 0}
+{"id": 388, "at": 1798258210.3916085, "agent": "conversation", "action": "inbound:c4:c4_engineer", "kind": "record_contact", "state": "done"}
+{"id": 389, "at": 1798258210.5620794, "action": "reply:MW-18", "tier": "act", "rule": "R8 within policy (rules v1)"}
+{"id": 390, "at": 1798258212.0721354, "world_call": "world_channel_send", "ms": 854, "ok": true, "key": "reply:MW-18", "replayed": false, "error": null}
+{"id": 391, "at": 1798258212.4326518, "agent": "conversation", "action": "reply:MW-18", "kind": "send_email", "state": "done"}
+{"id": 392, "at": 1798258212.9489586, "node": "execute", "ms": 2557}
+{"id": 393, "at": 1798258213.1653638, "handled": "MW-18", "kind": "mail.received", "ms": 7206}
+{"id": 394, "at": 1798258213.7697577, "node": "intake", "ms": 0}
+{"id": 395, "at": 1798258213.9753878, "agent": "lead", "triage": ["system:approval"], "event": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_8"}
+{"id": 396, "at": 1798258214.1914265, "node": "triage", "ms": 216}
+{"id": 397, "at": 1798258214.369018, "agent": "lead", "assign": {"delivery": ["system:approval"]}}
+{"id": 398, "at": 1798258214.5854108, "node": "lead", "ms": 216}
+{"id": 399, "at": 1798258215.0895362, "world_call": "teamchat_get_approval", "ms": 219, "ok": true, "key": null, "replayed": false, "error": null}
+{"id": 400, "at": 1798258215.4883249, "agent": "delivery", "approval": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_8", "approval_id": "ap_8", "action": "order:c6:product-a:pilot:v2", "status": "rejected"}
+{"id": 401, "at": 1798258215.6912115, "node": "specialists", "ms": 821}
+{"id": 402, "at": 1798258215.9033005, "node": "guard", "ms": 6}
+{"id": 403, "at": 1798258216.5326371, "agent": "delivery", "action": "resume:order:c6:product-a:pilot:v2", "kind": "submit_order", "state": "skipped"}
+{"id": 404, "at": 1798258216.7690985, "agent": "delivery", "action": "stage:c6:pilot_ordered", "state": "skipped", "why": "requires ['resume:order:c6:product-a:pilot:v2']"}
+{"id": 405, "at": 1798258216.9755082, "node": "execute", "ms": 842}
+{"id": 406, "at": 1798258217.1485577, "handled": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_8", "kind": "approval.decided", "ms": 3378}
+{"id": 407, "at": 1798258217.6168206, "node": "intake", "ms": 0}
+{"id": 408, "at": 1798258217.7851486, "agent": "lead", "triage": ["system:approval"], "event": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_9"}
+{"id": 409, "at": 1798258217.9910476, "node": "triage", "ms": 205}
+{"id": 410, "at": 1798258218.1629217, "agent": "lead", "assign": {"delivery": ["system:approval"]}}
+{"id": 411, "at": 1798258218.4264662, "node": "lead", "ms": 263}
+{"id": 412, "at": 1798258218.8427453, "world_call": "teamchat_get_approval", "ms": 205, "ok": true, "key": null, "replayed": false, "error": null}
+{"id": 413, "at": 1798258219.001388, "agent": "delivery", "approval": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_9", "approval_id": "ap_9", "action": "quote:MW-17", "status": "rejected"}
+{"id": 414, "at": 1798258219.1518853, "node": "specialists", "ms": 515}
+{"id": 415, "at": 1798258219.3301504, "node": "guard", "ms": 0}
+{"id": 416, "at": 1798258219.6382766, "agent": "delivery", "action": "resume:quote:MW-17", "kind": "send_email", "state": "skipped"}
+{"id": 417, "at": 1798258219.8233747, "node": "execute", "ms": 341}
+{"id": 418, "at": 1798258220.016522, "handled": "wh:msg_01a2b061db0c7171a963c762edfa859d_evt_9", "kind": "approval.decided", "ms": 2415}
+{"id": 419, "at": 1798258385.8625572, "node": "intake", "ms": 0}
+{"id": 420, "at": 1798258386.075256, "agent": "lead", "triage": [], "event": "MW-19"}
+{"id": 421, "at": 1798258386.270143, "node": "triage", "ms": 194}
+{"id": 422, "at": 1798258386.4265916, "agent": "lead", "assign": {}}
+{"id": 423, "at": 1798258386.6238325, "node": "lead", "ms": 197}
+{"id": 424, "at": 1798258386.7738664, "node": "specialists", "ms": 0}
+{"id": 425, "at": 1798258387.1924565, "node": "guard", "ms": 0}
+{"id": 426, "at": 1798258387.524554, "node": "execute", "ms": 0}
+{"id": 427, "at": 1798258387.8456182, "handled": "MW-19", "kind": "chat.message", "ms": 1987}
+{"id": 428, "at": 1798258745.954809, "node": "intake", "ms": 0}
+{"id": 429, "at": 1798258746.1819346, "agent": "lead", "triage": ["system:tick"], "event": "MW-21"}
+{"id": 430, "at": 1798258746.4344528, "node": "triage", "ms": 253}
+{"id": 431, "at": 1798258746.6110497, "agent": "lead", "assign": {"outreach": ["system:tick"]}}
+{"id": 432, "at": 1798258746.8058066, "node": "lead", "ms": 194}
+{"id": 433, "at": 1798258747.0437062, "node": "specialists", "ms": 1}
+{"id": 434, "at": 1798258747.169884, "node": "guard", "ms": 0}
+{"id": 435, "at": 1798258747.3664832, "node": "execute", "ms": 0}
+{"id": 436, "at": 1798258747.5837553, "handled": "MW-21", "kind": "tick", "ms": 1645}

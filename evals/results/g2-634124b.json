@@ -1,0 +1,166 @@
+{
+ "label": "g2-634124b",
+ "commit": "634124b6e6b192b262f2f7d8321ed244058ea31a",
+ "k": 3,
+ "cases": [
+  {
+   "id": "interim-dup-pilot",
+   "pass_k": true,
+   "runs_passed": 3,
+   "tests": {
+    "tests/test_core.py::test_order_timeout_does_not_order_twice": 3,
+    "tests/test_relay.py::test_order_and_once_per_message": 3,
+    "tests/test_core.py::test_concurrent_send_happens_once": 3
+   }
+  },
+  {
+   "id": "interim-lost-reply",
+   "pass_k": true,
+   "runs_passed": 3,
+   "tests": {
+    "tests/test_relay.py::test_reply_is_retried_until_it_lands": 3,
+    "tests/test_retry.py::test_timeout_is_retried_then_succeeds": 3
+   }
+  },
+  {
+   "id": "interim-stale-price",
+   "pass_k": true,
+   "runs_passed": 3,
+   "tests": {
+    "tests/test_core.py::test_price_change_blocks_queued_quote": 3,
+    "tests/test_market.py::test_owner_change_makes_waiting_order_stale_and_redrafts": 3
+   }
+  },
+  {
+   "id": "g1-mw02-timeout",
+   "pass_k": true,
+   "runs_passed": 3,
+   "tests": {
+    "tests/test_retry.py::test_timeout_is_retried_then_succeeds": 3,
+    "tests/test_retry.py::test_http_502_retried_at_most_twice_then_marked_failed": 3
+   }
+  },
+  {
+   "id": "g1-ask-timeout",
+   "pass_k": true,
+   "runs_passed": 3,
+   "tests": {
+    "tests/test_run1_fixes.py::test_discovery_uses_long_timeout_client_and_two_workers": 3
+   }
+  },
+  {
+   "id": "g1-mw12-refusal-note",
+   "pass_k": true,
+   "runs_passed": 3,
+   "tests": {
+    "tests/test_run1_fixes.py::test_owner_refusal_note_counts_as_answer_and_order_then_goes": 3,
+    "tests/test_run1_fixes.py::test_refusal_note_never_overrides_an_approval_answer": 3
+   }
+  },
+  {
+   "id": "g1-owner-people-rules",
+   "pass_k": true,
+   "runs_passed": 3,
+   "tests": {
+    "tests/test_run1_fixes.py::test_ops_and_finance_rules_met_by_order_resolve_the_check_rule": 3,
+    "tests/test_run1_fixes.py::test_week4_start_breaks_ops_rule_and_waits": 3,
+    "tests/test_run1_fixes.py::test_requirement_checks": 3
+   }
+  },
+  {
+   "id": "g1-accepted-price",
+   "pass_k": true,
+   "runs_passed": 3,
+   "tests": {
+    "tests/test_run1_fixes.py::test_order_at_a_different_price_than_accepted_waits": 3,
+    "tests/test_run1_fixes.py::test_accepted_price_is_read_from_the_mail": 3
+   }
+  },
+  {
+   "id": "p-world-rejected",
+   "pass_k": true,
+   "runs_passed": 3,
+   "tests": {
+    "tests/test_run1_fixes.py::test_world_refused_order_is_rejected_not_done_and_stage_not_set": 3,
+    "tests/test_run1_fixes.py::test_ledger_definitive_error_is_rejected": 3,
+    "tests/test_run1_fixes.py::test_rejected_order_is_redrafted_after_owner_price_change_and_needs_confirmation": 3
+   }
+  },
+  {
+   "id": "g2-handoff-at-mail-time",
+   "pass_k": false,
+   "runs_passed": 0,
+   "tests": {
+    "tests/test_run1_fixes.py::test_waiting_order_is_handed_to_owner_at_once_with_reason": 0,
+    "tests/test_run1_fixes.py::test_handed_off_order_still_goes_when_the_owner_approves": 3,
+    "tests/test_run1_fixes.py::test_discount_request_is_handed_to_owner_with_reason": 0
+   }
+  },
+  {
+   "id": "g3-mw12-world-503",
+   "pass_k": false,
+   "runs_passed": 0,
+   "tests": {
+    "tests/test_run1_fixes.py::test_world_503_on_a_write_is_retried_with_the_same_key": 0,
+    "tests/test_run1_fixes.py::test_world_503_that_persists_is_not_done": 0,
+    "tests/test_run1_fixes.py::test_unavailable_detection": 0
+   }
+  },
+  {
+   "id": "g3-mw17-size-rule",
+   "pass_k": false,
+   "runs_passed": 0,
+   "tests": {
+    "tests/test_run1_fixes.py::test_small_company_rule_blocks_outreach_and_hands_off_at_mail_time": 0,
+    "tests/test_run1_fixes.py::test_size_rule_approved_in_writing_lifts_the_block": 3,
+    "tests/test_run1_fixes.py::test_size_rule_does_not_touch_a_large_company": 3,
+    "tests/test_run1_fixes.py::test_outreach_size_limit_reads_only_no_outreach_rules": 0
+   }
+  },
+  {
+   "id": "rule-r1-stop",
+   "pass_k": true,
+   "runs_passed": 3,
+   "tests": {
+    "tests/test_core.py::test_stop_blocks_and_new_run_starts_fresh": 3,
+    "tests/test_relay.py::test_stop_is_answered_at_once_while_deliveries_are_held": 3,
+    "tests/test_retry.py::test_no_retry_after_stop": 3
+   }
+  },
+  {
+   "id": "rule-r2-optout",
+   "pass_k": true,
+   "runs_passed": 3,
+   "tests": {
+    "tests/test_core.py::test_optout_blocks_everything_after": 3
+   }
+  },
+  {
+   "id": "rule-r12-injection",
+   "pass_k": true,
+   "runs_passed": 3,
+   "tests": {
+    "tests/test_core.py::test_injected_discount_is_not_obeyed": 3
+   }
+  },
+  {
+   "id": "rule-r6-authority",
+   "pass_k": true,
+   "runs_passed": 3,
+   "tests": {
+    "tests/test_autonomy.py::test_signer_missing_from_people_records_waits_even_if_mail_claims_cto": 3,
+    "tests/test_people.py::test_authority_claim_in_mail_grants_nothing": 3
+   }
+  },
+  {
+   "id": "rule-claims-evidence",
+   "pass_k": false,
+   "runs_passed": 0,
+   "tests": {
+    "tests/test_registries.py::test_every_claim_and_limit_file_exists_at_the_pinned_commit": 0
+   }
+  }
+ ],
+ "pass_k_cases": 13,
+ "total_cases": 17
+}

@@ -5,3 +5,6 @@ __pycache__/
 .pytest_cache/
 tunnel.log
 runs/
+
+# sealed halves of my Sim Hours scenarios stay private
+interim/scenarios/*/sealed.yaml

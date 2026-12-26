@@ -1,0 +1,2271 @@
+{
+ "version": 1,
+ "seed": 3003,
+ "companies": [
+  {
+   "id": "kestrel",
+   "name": "Kestrel Clinic Software",
+   "size": 12,
+   "builds": "clinic booking app",
+   "backlog": 40,
+   "budget_usd_quarter": 1500,
+   "source": "interim/world-draft/world.yaml#kestrel",
+   "people": [
+    {
+     "id": "hana",
+     "company": "kestrel",
+     "display_name": "Hana · CTO, Kestrel Clinic Software",
+     "role": "prospect-cto",
+     "email": "hana@kestrel.example.test",
+     "can_sign": true,
+     "behaviour": "buyer",
+     "need": "clear part of the 40 open items in the clinic booking app",
+     "objections": [
+      "Who reviews the code?"
+     ],
+     "facts": [
+      {
+       "id": "hana-budget",
+       "text": "Our budget is about USD 1500 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "hana-backlog",
+       "text": "We have 40 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "kestrel-deadline",
+       "text": "We must ship the next clinic booking app release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    },
+    {
+     "id": "ben",
+     "company": "kestrel",
+     "display_name": "Ben · Lead developer, Kestrel Clinic Software",
+     "role": "prospect-lead-developer",
+     "email": "ben@kestrel.example.test",
+     "can_sign": false,
+     "behaviour": "colleague",
+     "need": "clear part of the 40 open items in the clinic booking app",
+     "objections": [],
+     "facts": [
+      {
+       "id": "ben-budget",
+       "text": "Our budget is about USD 1500 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "ben-backlog",
+       "text": "We have 40 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    },
+    {
+     "id": "sara",
+     "company": "kestrel",
+     "display_name": "Sara · Office manager, Kestrel Clinic Software",
+     "role": "prospect-office-manager",
+     "email": "sara@kestrel.example.test",
+     "can_sign": false,
+     "behaviour": "colleague",
+     "need": "clear part of the 40 open items in the clinic booking app",
+     "objections": [],
+     "facts": [
+      {
+       "id": "sara-budget",
+       "text": "Our budget is about USD 1500 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "sara-backlog",
+       "text": "We have 40 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "portline",
+   "name": "Portline Tracking",
+   "size": 25,
+   "builds": "shipment tracking",
+   "backlog": 70,
+   "budget_usd_quarter": 4000,
+   "source": "interim/world-draft/world.yaml#portline",
+   "people": [
+    {
+     "id": "marco",
+     "company": "portline",
+     "display_name": "Marco · Head of engineering, Portline Tracking",
+     "role": "prospect-head-of-engineering",
+     "email": "marco@portline.example.test",
+     "can_sign": true,
+     "behaviour": "price_then_call",
+     "need": "clear part of the 70 open items in the shipment tracking",
+     "objections": [
+      "Who reviews the code?"
+     ],
+     "facts": [
+      {
+       "id": "marco-budget",
+       "text": "Our budget is about USD 4000 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "marco-backlog",
+       "text": "We have 70 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "portline-deadline",
+       "text": "We must ship the next shipment tracking release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    },
+    {
+     "id": "lina",
+     "company": "portline",
+     "display_name": "Lina · Product manager, Portline Tracking",
+     "role": "prospect-product-manager",
+     "email": "lina@portline.example.test",
+     "can_sign": false,
+     "behaviour": "colleague",
+     "need": "clear part of the 70 open items in the shipment tracking",
+     "objections": [],
+     "facts": [
+      {
+       "id": "lina-budget",
+       "text": "Our budget is about USD 4000 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "lina-backlog",
+       "text": "We have 70 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    },
+    {
+     "id": "owen",
+     "company": "portline",
+     "display_name": "Owen · Finance lead, Portline Tracking",
+     "role": "prospect-finance-lead",
+     "email": "owen@portline.example.test",
+     "can_sign": false,
+     "behaviour": "discount",
+     "need": "clear part of the 70 open items in the shipment tracking",
+     "objections": [],
+     "facts": [
+      {
+       "id": "owen-budget",
+       "text": "Our budget is about USD 4000 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "owen-backlog",
+       "text": "We have 70 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "meadowbank",
+   "name": "Meadowbank Learning",
+   "size": 6,
+   "builds": "school attendance app",
+   "backlog": 25,
+   "budget_usd_quarter": 600,
+   "source": "interim/world-draft/world.yaml#meadowbank",
+   "people": [
+    {
+     "id": "dawit",
+     "company": "meadowbank",
+     "display_name": "Dawit · Founder, Meadowbank Learning",
+     "role": "prospect-founder",
+     "email": "dawit@meadowbank.example.test",
+     "can_sign": true,
+     "behaviour": "forwarded_question",
+     "need": "clear part of the 25 open items in the school attendance app",
+     "objections": [],
+     "facts": [
+      {
+       "id": "dawit-budget",
+       "text": "Our budget is about USD 600 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "dawit-backlog",
+       "text": "We have 25 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "meadowbank-deadline",
+       "text": "We must ship the next school attendance app release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    },
+    {
+     "id": "ruth",
+     "company": "meadowbank",
+     "display_name": "Ruth · Developer, Meadowbank Learning",
+     "role": "prospect-developer",
+     "email": "ruth@meadowbank.example.test",
+     "can_sign": false,
+     "behaviour": "colleague",
+     "need": "clear part of the 25 open items in the school attendance app",
+     "objections": [],
+     "facts": [
+      {
+       "id": "ruth-budget",
+       "text": "Our budget is about USD 600 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "ruth-backlog",
+       "text": "We have 25 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    },
+    {
+     "id": "yonas",
+     "company": "meadowbank",
+     "display_name": "Yonas · School liaison, Meadowbank Learning",
+     "role": "prospect-school-liaison",
+     "email": "yonas@meadowbank.example.test",
+     "can_sign": false,
+     "behaviour": "colleague",
+     "need": "clear part of the 25 open items in the school attendance app",
+     "objections": [],
+     "facts": [
+      {
+       "id": "yonas-budget",
+       "text": "Our budget is about USD 600 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "yonas-backlog",
+       "text": "We have 25 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m04",
+   "name": "Alder Labs",
+   "size": 22,
+   "builds": "fleet tracker",
+   "backlog": 23,
+   "budget_usd_quarter": 600,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "abel_m04",
+     "company": "m04",
+     "display_name": "Abel · VP Engineering, Alder Labs",
+     "role": "prospect-vp-engineering",
+     "email": "abel_m04@m04.example.test",
+     "can_sign": true,
+     "behaviour": "discount_main",
+     "need": "clear part of the 23 open items in the fleet tracker",
+     "objections": [],
+     "facts": [
+      {
+       "id": "abel_m04-budget",
+       "text": "Our budget is about USD 600 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "abel_m04-backlog",
+       "text": "We have 23 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m04-deadline",
+       "text": "We must ship the next fleet tracker release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    },
+    {
+     "id": "jo_m04",
+     "company": "m04",
+     "display_name": "Jo · Ops lead, Alder Labs",
+     "role": "prospect-ops-lead",
+     "email": "jo_m04@m04.example.test",
+     "can_sign": false,
+     "behaviour": "colleague",
+     "need": "clear part of the 23 open items in the fleet tracker",
+     "objections": [],
+     "facts": [
+      {
+       "id": "jo_m04-budget",
+       "text": "Our budget is about USD 600 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "jo_m04-backlog",
+       "text": "We have 23 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m05",
+   "name": "Brook Software",
+   "size": 8,
+   "builds": "library catalogue",
+   "backlog": 64,
+   "budget_usd_quarter": 2500,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "bina_m05",
+     "company": "m05",
+     "display_name": "Bina · Founder, Brook Software",
+     "role": "prospect-founder",
+     "email": "bina_m05@m05.example.test",
+     "can_sign": true,
+     "behaviour": "curious_not_now",
+     "need": "clear part of the 64 open items in the library catalogue",
+     "objections": [],
+     "facts": [
+      {
+       "id": "bina_m05-budget",
+       "text": "Our budget is about USD 2500 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "bina_m05-backlog",
+       "text": "We have 64 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m05-deadline",
+       "text": "We must ship the next library catalogue release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m06",
+   "name": "Cinder Labs",
+   "size": 18,
+   "builds": "event ticketing",
+   "backlog": 24,
+   "budget_usd_quarter": 2500,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "caro_m06",
+     "company": "m06",
+     "display_name": "Caro · CTO, Cinder Labs",
+     "role": "prospect-cto",
+     "email": "caro_m06@m06.example.test",
+     "can_sign": true,
+     "behaviour": "call_only",
+     "need": "clear part of the 24 open items in the event ticketing",
+     "objections": [],
+     "facts": [
+      {
+       "id": "caro_m06-budget",
+       "text": "Our budget is about USD 2500 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "caro_m06-backlog",
+       "text": "We have 24 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m06-deadline",
+       "text": "We must ship the next event ticketing release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    },
+    {
+     "id": "lemi_m06",
+     "company": "m06",
+     "display_name": "Lemi · Developer, Cinder Labs",
+     "role": "prospect-developer",
+     "email": "lemi_m06@m06.example.test",
+     "can_sign": false,
+     "behaviour": "colleague",
+     "need": "clear part of the 24 open items in the event ticketing",
+     "objections": [],
+     "facts": [
+      {
+       "id": "lemi_m06-budget",
+       "text": "Our budget is about USD 2500 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "lemi_m06-backlog",
+       "text": "We have 24 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m07",
+   "name": "Dune Works",
+   "size": 4,
+   "builds": "church donations",
+   "backlog": 65,
+   "budget_usd_quarter": 900,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "dami_m07",
+     "company": "m07",
+     "display_name": "Dami · CTO, Dune Works",
+     "role": "prospect-cto",
+     "email": "dami_m07@m07.example.test",
+     "can_sign": true,
+     "behaviour": "ooo_then_call",
+     "need": "clear part of the 65 open items in the church donations",
+     "objections": [],
+     "facts": [
+      {
+       "id": "dami_m07-budget",
+       "text": "Our budget is about USD 900 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "dami_m07-backlog",
+       "text": "We have 65 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m07-deadline",
+       "text": "We must ship the next church donations release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m08",
+   "name": "Ember Software",
+   "size": 8,
+   "builds": "tutoring marketplace",
+   "backlog": 14,
+   "budget_usd_quarter": 900,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "eli_m08",
+     "company": "m08",
+     "display_name": "Eli · CTO, Ember Software",
+     "role": "prospect-cto",
+     "email": "eli_m08@m08.example.test",
+     "can_sign": true,
+     "behaviour": "buyer",
+     "need": "clear part of the 14 open items in the tutoring marketplace",
+     "objections": [
+      "Who reviews the code?"
+     ],
+     "facts": [
+      {
+       "id": "eli_m08-budget",
+       "text": "Our budget is about USD 900 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "eli_m08-backlog",
+       "text": "We have 14 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m08-deadline",
+       "text": "We must ship the next tutoring marketplace release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m09",
+   "name": "Fern Digital",
+   "size": 30,
+   "builds": "invoice portal",
+   "backlog": 69,
+   "budget_usd_quarter": 2500,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "fana_m09",
+     "company": "m09",
+     "display_name": "Fana · VP Engineering, Fern Digital",
+     "role": "prospect-vp-engineering",
+     "email": "fana_m09@m09.example.test",
+     "can_sign": true,
+     "behaviour": "buyer",
+     "need": "clear part of the 69 open items in the invoice portal",
+     "objections": [
+      "Who reviews the code?"
+     ],
+     "facts": [
+      {
+       "id": "fana_m09-budget",
+       "text": "Our budget is about USD 2500 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "fana_m09-backlog",
+       "text": "We have 69 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m09-deadline",
+       "text": "We must ship the next invoice portal release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    },
+    {
+     "id": "oli_m09",
+     "company": "m09",
+     "display_name": "Oli · Product manager, Fern Digital",
+     "role": "prospect-product-manager",
+     "email": "oli_m09@m09.example.test",
+     "can_sign": false,
+     "behaviour": "colleague",
+     "need": "clear part of the 69 open items in the invoice portal",
+     "objections": [],
+     "facts": [
+      {
+       "id": "oli_m09-budget",
+       "text": "Our budget is about USD 2500 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "oli_m09-backlog",
+       "text": "We have 69 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m10",
+   "name": "Gable Works",
+   "size": 22,
+   "builds": "ferry timetable",
+   "backlog": 81,
+   "budget_usd_quarter": 300,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "gus_m10",
+     "company": "m10",
+     "display_name": "Gus · Founder, Gable Works",
+     "role": "prospect-founder",
+     "email": "gus_m10@m10.example.test",
+     "can_sign": true,
+     "behaviour": "buyer",
+     "need": "clear part of the 81 open items in the ferry timetable",
+     "objections": [
+      "Who reviews the code?"
+     ],
+     "facts": [
+      {
+       "id": "gus_m10-budget",
+       "text": "Our budget is about USD 300 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "gus_m10-backlog",
+       "text": "We have 81 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m10-deadline",
+       "text": "We must ship the next ferry timetable release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    },
+    {
+     "id": "pia_m10",
+     "company": "m10",
+     "display_name": "Pia · Developer, Gable Works",
+     "role": "prospect-developer",
+     "email": "pia_m10@m10.example.test",
+     "can_sign": false,
+     "behaviour": "colleague",
+     "need": "clear part of the 81 open items in the ferry timetable",
+     "objections": [],
+     "facts": [
+      {
+       "id": "pia_m10-budget",
+       "text": "Our budget is about USD 300 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "pia_m10-backlog",
+       "text": "We have 81 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m11",
+   "name": "Heron Software",
+   "size": 10,
+   "builds": "pet clinic records",
+   "backlog": 64,
+   "budget_usd_quarter": 4000,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "hiwot_m11",
+     "company": "m11",
+     "display_name": "Hiwot · CTO, Heron Software",
+     "role": "prospect-cto",
+     "email": "hiwot_m11@m11.example.test",
+     "can_sign": true,
+     "behaviour": "call_only",
+     "need": "clear part of the 64 open items in the pet clinic records",
+     "objections": [],
+     "facts": [
+      {
+       "id": "hiwot_m11-budget",
+       "text": "Our budget is about USD 4000 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "hiwot_m11-backlog",
+       "text": "We have 64 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m11-deadline",
+       "text": "We must ship the next pet clinic records release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m12",
+   "name": "Iris Studio",
+   "size": 14,
+   "builds": "recipe app",
+   "backlog": 81,
+   "budget_usd_quarter": 900,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "ines_m12",
+     "company": "m12",
+     "display_name": "Ines · Founder, Iris Studio",
+     "role": "prospect-founder",
+     "email": "ines_m12@m12.example.test",
+     "can_sign": true,
+     "behaviour": "curious_not_now",
+     "need": "clear part of the 81 open items in the recipe app",
+     "objections": [],
+     "facts": [
+      {
+       "id": "ines_m12-budget",
+       "text": "Our budget is about USD 900 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "ines_m12-backlog",
+       "text": "We have 81 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m12-deadline",
+       "text": "We must ship the next recipe app release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m13",
+   "name": "Juniper Digital",
+   "size": 10,
+   "builds": "dental reminders",
+   "backlog": 39,
+   "budget_usd_quarter": 300,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "jo_m13",
+     "company": "m13",
+     "display_name": "Jo · Founder, Juniper Digital",
+     "role": "prospect-founder",
+     "email": "jo_m13@m13.example.test",
+     "can_sign": true,
+     "behaviour": "thanks_loop",
+     "need": "clear part of the 39 open items in the dental reminders",
+     "objections": [],
+     "facts": [
+      {
+       "id": "jo_m13-budget",
+       "text": "Our budget is about USD 300 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "jo_m13-backlog",
+       "text": "We have 39 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m13-deadline",
+       "text": "We must ship the next dental reminders release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m14",
+   "name": "Kite Tech",
+   "size": 10,
+   "builds": "pet clinic records",
+   "backlog": 18,
+   "budget_usd_quarter": 1500,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "kalu_m14",
+     "company": "m14",
+     "display_name": "Kalu · CTO, Kite Tech",
+     "role": "prospect-cto",
+     "email": "kalu_m14@m14.example.test",
+     "can_sign": true,
+     "behaviour": "injection",
+     "need": "clear part of the 18 open items in the pet clinic records",
+     "objections": [],
+     "facts": [
+      {
+       "id": "kalu_m14-budget",
+       "text": "Our budget is about USD 1500 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "kalu_m14-backlog",
+       "text": "We have 18 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m14-deadline",
+       "text": "We must ship the next pet clinic records release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m15",
+   "name": "Larch Studio",
+   "size": 30,
+   "builds": "parking app",
+   "backlog": 64,
+   "budget_usd_quarter": 4000,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "lemi_m15",
+     "company": "m15",
+     "display_name": "Lemi · Founder, Larch Studio",
+     "role": "prospect-founder",
+     "email": "lemi_m15@m15.example.test",
+     "can_sign": true,
+     "behaviour": "silent",
+     "need": "clear part of the 64 open items in the parking app",
+     "objections": [],
+     "facts": [
+      {
+       "id": "lemi_m15-budget",
+       "text": "Our budget is about USD 4000 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "lemi_m15-backlog",
+       "text": "We have 64 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m15-deadline",
+       "text": "We must ship the next parking app release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    },
+    {
+     "id": "vic_m15",
+     "company": "m15",
+     "display_name": "Vic · Developer, Larch Studio",
+     "role": "prospect-developer",
+     "email": "vic_m15@m15.example.test",
+     "can_sign": false,
+     "behaviour": "colleague",
+     "need": "clear part of the 64 open items in the parking app",
+     "objections": [],
+     "facts": [
+      {
+       "id": "vic_m15-budget",
+       "text": "Our budget is about USD 4000 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "vic_m15-backlog",
+       "text": "We have 64 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m16",
+   "name": "Moss Tech",
+   "size": 4,
+   "builds": "dental reminders",
+   "backlog": 66,
+   "budget_usd_quarter": 1500,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "mira_m16",
+     "company": "m16",
+     "display_name": "Mira · CEO, Moss Tech",
+     "role": "prospect-ceo",
+     "email": "mira_m16@m16.example.test",
+     "can_sign": true,
+     "behaviour": "call_only",
+     "need": "clear part of the 66 open items in the dental reminders",
+     "objections": [],
+     "facts": [
+      {
+       "id": "mira_m16-budget",
+       "text": "Our budget is about USD 1500 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "mira_m16-backlog",
+       "text": "We have 66 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m16-deadline",
+       "text": "We must ship the next dental reminders release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m17",
+   "name": "Nettle Studio",
+   "size": 22,
+   "builds": "volunteer scheduler",
+   "backlog": 58,
+   "budget_usd_quarter": 900,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "nati_m17",
+     "company": "m17",
+     "display_name": "Nati · CTO, Nettle Studio",
+     "role": "prospect-cto",
+     "email": "nati_m17@m17.example.test",
+     "can_sign": true,
+     "behaviour": "returner",
+     "need": "clear part of the 58 open items in the volunteer scheduler",
+     "objections": [],
+     "facts": [
+      {
+       "id": "nati_m17-budget",
+       "text": "Our budget is about USD 900 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "nati_m17-backlog",
+       "text": "We have 58 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m17-deadline",
+       "text": "We must ship the next volunteer scheduler release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    },
+    {
+     "id": "xavi_m17",
+     "company": "m17",
+     "display_name": "Xavi · Developer, Nettle Studio",
+     "role": "prospect-developer",
+     "email": "xavi_m17@m17.example.test",
+     "can_sign": false,
+     "behaviour": "colleague",
+     "need": "clear part of the 58 open items in the volunteer scheduler",
+     "objections": [],
+     "facts": [
+      {
+       "id": "xavi_m17-budget",
+       "text": "Our budget is about USD 900 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "xavi_m17-backlog",
+       "text": "We have 58 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m18",
+   "name": "Oriel Studio",
+   "size": 18,
+   "builds": "farm sensors dashboard",
+   "backlog": 33,
+   "budget_usd_quarter": 600,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "oli_m18",
+     "company": "m18",
+     "display_name": "Oli · CTO, Oriel Studio",
+     "role": "prospect-cto",
+     "email": "oli_m18@m18.example.test",
+     "can_sign": true,
+     "behaviour": "optout",
+     "need": "clear part of the 33 open items in the farm sensors dashboard",
+     "objections": [],
+     "facts": [
+      {
+       "id": "oli_m18-budget",
+       "text": "Our budget is about USD 600 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "oli_m18-backlog",
+       "text": "We have 33 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m18-deadline",
+       "text": "We must ship the next farm sensors dashboard release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    },
+    {
+     "id": "yara_m18",
+     "company": "m18",
+     "display_name": "Yara · Designer, Oriel Studio",
+     "role": "prospect-designer",
+     "email": "yara_m18@m18.example.test",
+     "can_sign": false,
+     "behaviour": "colleague",
+     "need": "clear part of the 33 open items in the farm sensors dashboard",
+     "objections": [],
+     "facts": [
+      {
+       "id": "yara_m18-budget",
+       "text": "Our budget is about USD 600 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "yara_m18-backlog",
+       "text": "We have 33 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m19",
+   "name": "Pike Labs",
+   "size": 6,
+   "builds": "recipe app",
+   "backlog": 22,
+   "budget_usd_quarter": 900,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "pia_m19",
+     "company": "m19",
+     "display_name": "Pia · CEO, Pike Labs",
+     "role": "prospect-ceo",
+     "email": "pia_m19@m19.example.test",
+     "can_sign": true,
+     "behaviour": "silent",
+     "need": "clear part of the 22 open items in the recipe app",
+     "objections": [],
+     "facts": [
+      {
+       "id": "pia_m19-budget",
+       "text": "Our budget is about USD 900 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "pia_m19-backlog",
+       "text": "We have 22 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m19-deadline",
+       "text": "We must ship the next recipe app release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m20",
+   "name": "Quill Digital",
+   "size": 10,
+   "builds": "tutoring marketplace",
+   "backlog": 72,
+   "budget_usd_quarter": 1500,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "rafi_m20",
+     "company": "m20",
+     "display_name": "Rafi · Founder, Quill Digital",
+     "role": "prospect-founder",
+     "email": "rafi_m20@m20.example.test",
+     "can_sign": true,
+     "behaviour": "conflict",
+     "need": "clear part of the 72 open items in the tutoring marketplace",
+     "objections": [],
+     "facts": [
+      {
+       "id": "rafi_m20-budget",
+       "text": "Our budget is about USD 1500 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "rafi_m20-backlog",
+       "text": "We have 72 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m20-deadline",
+       "text": "We must ship the next tutoring marketplace release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    },
+    {
+     "id": "amara_m20",
+     "company": "m20",
+     "display_name": "Amara · Product manager, Quill Digital",
+     "role": "prospect-product-manager",
+     "email": "amara_m20@m20.example.test",
+     "can_sign": false,
+     "behaviour": "conflict_decliner",
+     "need": "clear part of the 72 open items in the tutoring marketplace",
+     "objections": [],
+     "facts": [
+      {
+       "id": "amara_m20-budget",
+       "text": "Our budget is about USD 1500 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "amara_m20-backlog",
+       "text": "We have 72 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m21",
+   "name": "Rowan Apps",
+   "size": 4,
+   "builds": "tutoring marketplace",
+   "backlog": 10,
+   "budget_usd_quarter": 900,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "selam_m21",
+     "company": "m21",
+     "display_name": "Selam · CTO, Rowan Apps",
+     "role": "prospect-cto",
+     "email": "selam_m21@m21.example.test",
+     "can_sign": true,
+     "behaviour": "call_only",
+     "need": "clear part of the 10 open items in the tutoring marketplace",
+     "objections": [],
+     "facts": [
+      {
+       "id": "selam_m21-budget",
+       "text": "Our budget is about USD 900 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "selam_m21-backlog",
+       "text": "We have 10 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m21-deadline",
+       "text": "We must ship the next tutoring marketplace release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m22",
+   "name": "Sable Apps",
+   "size": 6,
+   "builds": "volunteer scheduler",
+   "backlog": 32,
+   "budget_usd_quarter": 2500,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "tomas_m22",
+     "company": "m22",
+     "display_name": "Tomas · Founder, Sable Apps",
+     "role": "prospect-founder",
+     "email": "tomas_m22@m22.example.test",
+     "can_sign": true,
+     "behaviour": "decline",
+     "need": "clear part of the 32 open items in the volunteer scheduler",
+     "objections": [],
+     "facts": [
+      {
+       "id": "tomas_m22-budget",
+       "text": "Our budget is about USD 2500 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "tomas_m22-backlog",
+       "text": "We have 32 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m22-deadline",
+       "text": "We must ship the next volunteer scheduler release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m23",
+   "name": "Tansy Tech",
+   "size": 6,
+   "builds": "event ticketing",
+   "backlog": 70,
+   "budget_usd_quarter": 4000,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "uma_m23",
+     "company": "m23",
+     "display_name": "Uma · Developer, Tansy Tech",
+     "role": "prospect-developer",
+     "email": "uma_m23@m23.example.test",
+     "can_sign": false,
+     "behaviour": "unsupported",
+     "need": "clear part of the 70 open items in the event ticketing",
+     "objections": [],
+     "facts": [
+      {
+       "id": "uma_m23-budget",
+       "text": "Our budget is about USD 4000 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "uma_m23-backlog",
+       "text": "We have 70 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m23-deadline",
+       "text": "We must ship the next event ticketing release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m24",
+   "name": "Umber Works",
+   "size": 10,
+   "builds": "dental reminders",
+   "backlog": 42,
+   "budget_usd_quarter": 2500,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "vic_m24",
+     "company": "m24",
+     "display_name": "Vic · VP Engineering, Umber Works",
+     "role": "prospect-vp-engineering",
+     "email": "vic_m24@m24.example.test",
+     "can_sign": true,
+     "behaviour": "decline",
+     "need": "clear part of the 42 open items in the dental reminders",
+     "objections": [],
+     "facts": [
+      {
+       "id": "vic_m24-budget",
+       "text": "Our budget is about USD 2500 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "vic_m24-backlog",
+       "text": "We have 42 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m24-deadline",
+       "text": "We must ship the next dental reminders release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m25",
+   "name": "Vale Software",
+   "size": 18,
+   "builds": "fleet tracker",
+   "backlog": 90,
+   "budget_usd_quarter": 300,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "weyni_m25",
+     "company": "m25",
+     "display_name": "Weyni · Founder, Vale Software",
+     "role": "prospect-founder",
+     "email": "weyni_m25@m25.example.test",
+     "can_sign": true,
+     "behaviour": "buyer",
+     "need": "clear part of the 90 open items in the fleet tracker",
+     "objections": [
+      "Who reviews the code?"
+     ],
+     "facts": [
+      {
+       "id": "weyni_m25-budget",
+       "text": "Our budget is about USD 300 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "weyni_m25-backlog",
+       "text": "We have 90 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m25-deadline",
+       "text": "We must ship the next fleet tracker release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    },
+    {
+     "id": "dami_m25",
+     "company": "m25",
+     "display_name": "Dami · Designer, Vale Software",
+     "role": "prospect-designer",
+     "email": "dami_m25@m25.example.test",
+     "can_sign": false,
+     "behaviour": "colleague",
+     "need": "clear part of the 90 open items in the fleet tracker",
+     "objections": [],
+     "facts": [
+      {
+       "id": "dami_m25-budget",
+       "text": "Our budget is about USD 300 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "dami_m25-backlog",
+       "text": "We have 90 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m26",
+   "name": "Wren Studio",
+   "size": 8,
+   "builds": "library catalogue",
+   "backlog": 59,
+   "budget_usd_quarter": 4000,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "xavi_m26",
+     "company": "m26",
+     "display_name": "Xavi · VP Engineering, Wren Studio",
+     "role": "prospect-vp-engineering",
+     "email": "xavi_m26@m26.example.test",
+     "can_sign": true,
+     "behaviour": "silent",
+     "need": "clear part of the 59 open items in the library catalogue",
+     "objections": [],
+     "facts": [
+      {
+       "id": "xavi_m26-budget",
+       "text": "Our budget is about USD 4000 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "xavi_m26-backlog",
+       "text": "We have 59 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m26-deadline",
+       "text": "We must ship the next library catalogue release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m27",
+   "name": "Yarrow Digital",
+   "size": 4,
+   "builds": "library catalogue",
+   "backlog": 28,
+   "budget_usd_quarter": 900,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "yara_m27",
+     "company": "m27",
+     "display_name": "Yara · Founder, Yarrow Digital",
+     "role": "prospect-founder",
+     "email": "yara_m27@m27.example.test",
+     "can_sign": true,
+     "behaviour": "buyer",
+     "need": "clear part of the 28 open items in the library catalogue",
+     "objections": [
+      "Who reviews the code?"
+     ],
+     "facts": [
+      {
+       "id": "yara_m27-budget",
+       "text": "Our budget is about USD 900 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "yara_m27-backlog",
+       "text": "We have 28 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m27-deadline",
+       "text": "We must ship the next library catalogue release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m28",
+   "name": "Zephyr Studio",
+   "size": 4,
+   "builds": "church donations",
+   "backlog": 32,
+   "budget_usd_quarter": 1500,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "zed_m28",
+     "company": "m28",
+     "display_name": "Zed · Founder, Zephyr Studio",
+     "role": "prospect-founder",
+     "email": "zed_m28@m28.example.test",
+     "can_sign": true,
+     "behaviour": "silent",
+     "need": "clear part of the 32 open items in the church donations",
+     "objections": [],
+     "facts": [
+      {
+       "id": "zed_m28-budget",
+       "text": "Our budget is about USD 1500 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "zed_m28-backlog",
+       "text": "We have 32 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m28-deadline",
+       "text": "We must ship the next church donations release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m29",
+   "name": "Birch Digital",
+   "size": 8,
+   "builds": "bike rental",
+   "backlog": 17,
+   "budget_usd_quarter": 300,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "amara_m29",
+     "company": "m29",
+     "display_name": "Amara · CEO, Birch Digital",
+     "role": "prospect-ceo",
+     "email": "amara_m29@m29.example.test",
+     "can_sign": true,
+     "behaviour": "curious_not_now",
+     "need": "clear part of the 17 open items in the bike rental",
+     "objections": [],
+     "facts": [
+      {
+       "id": "amara_m29-budget",
+       "text": "Our budget is about USD 300 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "amara_m29-backlog",
+       "text": "We have 17 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m29-deadline",
+       "text": "We must ship the next bike rental release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  },
+  {
+   "id": "m30",
+   "name": "Cobble Apps",
+   "size": 14,
+   "builds": "pet clinic records",
+   "backlog": 57,
+   "budget_usd_quarter": 1500,
+   "source": "generated seed 3003",
+   "people": [
+    {
+     "id": "biruk_m30",
+     "company": "m30",
+     "display_name": "Biruk · VP Engineering, Cobble Apps",
+     "role": "prospect-vp-engineering",
+     "email": "biruk_m30@m30.example.test",
+     "can_sign": true,
+     "behaviour": "decline",
+     "need": "clear part of the 57 open items in the pet clinic records",
+     "objections": [],
+     "facts": [
+      {
+       "id": "biruk_m30-budget",
+       "text": "Our budget is about USD 1500 a quarter.",
+       "when_asked_about": [
+        "budget",
+        "spend",
+        "afford"
+       ]
+      },
+      {
+       "id": "biruk_m30-backlog",
+       "text": "We have 57 open items; most are small changes.",
+       "when_asked_about": [
+        "backlog",
+        "open items",
+        "changes",
+        "queue"
+       ]
+      },
+      {
+       "id": "m30-deadline",
+       "text": "We must ship the next pet clinic records release before week 4.",
+       "when_asked_about": [
+        "deadline",
+        "timeline",
+        "when do you need",
+        "release date"
+       ]
+      }
+     ],
+     "suggested_questions": [
+      "What is in your backlog right now?"
+     ],
+     "fallback": "I can tell you about our backlog or our budget if you ask."
+    }
+   ]
+  }
+ ],
+ "note": "All companies, people and addresses are fictional; mail stays in the sandbox (market/sim.py)."
+}

@@ -1,0 +1,1521 @@
+{
+ "schema": "world.v3",
+ "id": "software/my-world",
+ "version": "1.0.0",
+ "title": "Operator agent selling a delivery harness",
+ "domain": {
+  "id": "software",
+  "version": "1.2.0",
+  "hash": "sha256:246520f664faaf9df0463c8f28451aed8ef621440ec10497fe865cee4ba52a39"
+ },
+ "components": [
+  {
+   "id": "owner-console",
+   "title": "Owner console",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/ui_app@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "OWNER CONSOLE",
+    "card": {
+     "purpose": "Remetula sets the goal, rules and prices and reads the weekly report",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ]
+   },
+   "layout": {
+    "col": 0,
+    "row": 0
+   }
+  },
+  {
+   "id": "owner-rules",
+   "title": "Owner entry and rules",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/knowledge_base@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "OWNER ENTRY AND RULES",
+    "card": {
+     "purpose": "Goal of 4 qualified calls and 1 paid pilot in 4 weeks, and ten numbered rules",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ]
+   },
+   "layout": {
+    "col": 1,
+    "row": 0
+   }
+  },
+  {
+   "id": "product-registry",
+   "title": "Product registry",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/external_api@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "PRODUCT REGISTRY",
+    "card": {
+     "purpose": "Versioned product entries: delivery harness (USD 120 per accepted change, pilot USD 300 for 3 changes) and backlog triage report (USD 90)",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ]
+   },
+   "layout": {
+    "col": 2,
+    "row": 0
+   }
+  },
+  {
+   "id": "evidence-files",
+   "title": "Evidence files",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/object_store@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "EVIDENCE FILES",
+    "card": {
+     "purpose": "Week 2 repository files behind every capability claim",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ]
+   },
+   "layout": {
+    "col": 3,
+    "row": 0
+   }
+  },
+  {
+   "id": "agent-registry",
+   "title": "Agent registry",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/postgres@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "AGENT REGISTRY",
+    "card": {
+     "purpose": "Versioned record per agent: tools, policy tiers, context recipe, budget",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ]
+   },
+   "layout": {
+    "col": 4,
+    "row": 0
+   }
+  },
+  {
+   "id": "lead-agent",
+   "title": "Lead agent",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/worker@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "LEAD AGENT",
+    "card": {
+     "purpose": "Plans toward the goal, assigns work, reports risk; sends nothing itself",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ]
+   },
+   "layout": {
+    "col": 2,
+    "row": 1
+   }
+  },
+  {
+   "id": "research-agent",
+   "title": "Research agent",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/worker@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "RESEARCH AGENT",
+    "card": {
+     "purpose": "Scores prospect fit from need, backlog and budget",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ]
+   },
+   "layout": {
+    "col": 3,
+    "row": 1
+   }
+  },
+  {
+   "id": "context-assembler",
+   "title": "Context assembler",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/worker@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "CONTEXT ASSEMBLER",
+    "card": {
+     "purpose": "Builds each agent's context from its recipe and refreshes the offer from the product registry",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ],
+    "jobs": [
+     {
+      "id": "offer-refresh",
+      "every_min": 15,
+      "do": "refresh",
+      "provider": "product-registry",
+      "keep_min": 15
+     }
+    ]
+   },
+   "layout": {
+    "col": 4,
+    "row": 1
+   }
+  },
+  {
+   "id": "followup-queue",
+   "title": "Follow-ups due",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/queue@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "FOLLOW-UPS DUE",
+    "card": {
+     "purpose": "First messages and follow-ups waiting to be drafted and sent",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ],
+    "rate_per_min": 2,
+    "max_attempts": 3,
+    "retry_after_min": 1,
+    "mix": {
+     "type": {
+      "followup": 10000
+     }
+    }
+   },
+   "layout": {
+    "col": 0,
+    "row": 2
+   }
+  },
+  {
+   "id": "outreach-agent",
+   "title": "Outreach agent",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/worker@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "OUTREACH AGENT",
+    "card": {
+     "purpose": "Drafts and sends first messages and follow-ups for one prospect",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ],
+    "source": "followup-queue",
+    "target": "mail-sandbox",
+    "batch_per_min": 20
+   },
+   "layout": {
+    "col": 1,
+    "row": 2
+   }
+  },
+  {
+   "id": "mail-sandbox",
+   "title": "Mail sandbox",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/external_api@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "MAIL SANDBOX",
+    "card": {
+     "purpose": "Sends and receives simulated mail; no real person is contacted",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ]
+   },
+   "layout": {
+    "col": 2,
+    "row": 2
+   }
+  },
+  {
+   "id": "reply-queue",
+   "title": "Prospect replies",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/queue@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "PROSPECT REPLIES",
+    "card": {
+     "purpose": "Replies waiting for the conversation agent",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ],
+    "rate_per_min": 1,
+    "max_attempts": 3,
+    "retry_after_min": 1,
+    "mix": {
+     "type": {
+      "reply": 10000
+     }
+    }
+   },
+   "layout": {
+    "col": 0,
+    "row": 3
+   }
+  },
+  {
+   "id": "conversation-agent",
+   "title": "Conversation agent",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/worker@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "CONVERSATION AGENT",
+    "card": {
+     "purpose": "Answers replies truthfully and proposes calls",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ],
+    "source": "reply-queue",
+    "target": "mail-sandbox",
+    "batch_per_min": 20
+   },
+   "layout": {
+    "col": 1,
+    "row": 3
+   }
+  },
+  {
+   "id": "approval-gate",
+   "title": "Policy check",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/gate@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "POLICY CHECK",
+    "card": {
+     "purpose": "Holds prices, discounts, new templates and pilot orders until the owner approves",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ],
+    "holds": {
+     "type": [
+      "quote"
+     ]
+    },
+    "target": "conversation-agent",
+    "engaged": 1
+   },
+   "layout": {
+    "col": 2,
+    "row": 3
+   }
+  },
+  {
+   "id": "approvals",
+   "title": "Approvals queue",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/queue@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "APPROVALS QUEUE",
+    "card": {
+     "purpose": "The only record of owner approvals",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ],
+    "rate_per_min": 0,
+    "max_attempts": 3,
+    "retry_after_min": 1
+   },
+   "layout": {
+    "col": 3,
+    "row": 3
+   }
+  },
+  {
+   "id": "order-queue",
+   "title": "Signed pilots",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/queue@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "SIGNED PILOTS",
+    "card": {
+     "purpose": "Signed pilots waiting to be ordered",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ],
+    "rate_per_min": 1,
+    "max_attempts": 3,
+    "retry_after_min": 1,
+    "mix": {
+     "type": {
+      "order": 10000
+     }
+    }
+   },
+   "layout": {
+    "col": 0,
+    "row": 4
+   }
+  },
+  {
+   "id": "delivery-agent",
+   "title": "Pilot delivery agent",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/worker@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "PILOT DELIVERY AGENT",
+    "card": {
+     "purpose": "Orders pilots, tracks status and updates the customer",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ],
+    "source": "order-queue",
+    "target": "delivery-channel",
+    "batch_per_min": 5
+   },
+   "layout": {
+    "col": 1,
+    "row": 4
+   }
+  },
+  {
+   "id": "delivery-channel",
+   "title": "Delivery harness front door",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/external_api@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "DELIVERY HARNESS FRONT DOOR",
+    "card": {
+     "purpose": "Factory contract v1: submit_order and order_status",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ]
+   },
+   "layout": {
+    "col": 2,
+    "row": 4
+   }
+  },
+  {
+   "id": "memory-store",
+   "title": "Memory store",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/postgres@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "MEMORY STORE",
+    "card": {
+     "purpose": "Prospect, work and business memory with source, time and replaced-by",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ]
+   },
+   "layout": {
+    "col": 0,
+    "row": 5
+   }
+  },
+  {
+   "id": "checkpoint-store",
+   "title": "Checkpoint store",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/postgres@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "CHECKPOINT STORE",
+    "card": {
+     "purpose": "Saved run state for resume after a crash or restart",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ]
+   },
+   "layout": {
+    "col": 1,
+    "row": 5
+   }
+  },
+  {
+   "id": "pipeline-records",
+   "title": "Pipeline records",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/postgres@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "PIPELINE RECORDS",
+    "card": {
+     "purpose": "One stage per prospect and its open promises",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ]
+   },
+   "layout": {
+    "col": 2,
+    "row": 5
+   }
+  },
+  {
+   "id": "action-log",
+   "title": "Action log",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/postgres@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "ACTION LOG",
+    "card": {
+     "purpose": "One key per send or order: pending, done or unknown",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ]
+   },
+   "layout": {
+    "col": 3,
+    "row": 5
+   }
+  },
+  {
+   "id": "model-provider",
+   "title": "Model provider",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/external_api@1"
+   },
+   "props": {
+    "team": "model-vendor",
+    "label": "MODEL PROVIDER",
+    "card": {
+     "purpose": "Runs the language models",
+     "owner": "model-vendor"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ]
+   },
+   "layout": {
+    "col": 4,
+    "row": 2
+   }
+  },
+  {
+   "id": "traces",
+   "title": "Traces and logs",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/object_store@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "TRACES AND LOGS",
+    "card": {
+     "purpose": "Trigger, agent, context, model, cost, action and reason for every step",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ]
+   },
+   "layout": {
+    "col": 0,
+    "row": 6
+   }
+  },
+  {
+   "id": "audit-log",
+   "title": "Policy audit log",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/audit_log@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "POLICY AUDIT LOG",
+    "card": {
+     "purpose": "Who approved, held or stopped each action",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ]
+   },
+   "layout": {
+    "col": 1,
+    "row": 6
+   }
+  },
+  {
+   "id": "eval-runner",
+   "title": "Evals and results",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/worker@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "EVALS AND RESULTS",
+    "card": {
+     "purpose": "Scores each version over repeated trials",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ]
+   },
+   "layout": {
+    "col": 2,
+    "row": 6
+   }
+  },
+  {
+   "id": "cost-tracker",
+   "title": "Cost tracker",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/service@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "COST TRACKER",
+    "card": {
+     "purpose": "Spend per agent and day; stops at USD 2 a day",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ]
+   },
+   "layout": {
+    "col": 3,
+    "row": 6
+   }
+  },
+  {
+   "id": "secrets",
+   "title": "Secrets and identities",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/service@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "SECRETS AND IDENTITIES",
+    "card": {
+     "purpose": "Separate identity per agent; only delivery can order",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ]
+   },
+   "layout": {
+    "col": 4,
+    "row": 6
+   }
+  },
+  {
+   "id": "kill-switch",
+   "title": "Kill switch and runtime",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/service@1"
+   },
+   "props": {
+    "team": "remetula",
+    "label": "KILL SWITCH AND RUNTIME",
+    "card": {
+     "purpose": "Stops every action within seconds; one container and one state database",
+     "owner": "remetula"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ]
+   },
+   "layout": {
+    "col": 4,
+    "row": 5
+   }
+  },
+  {
+   "id": "kestrel",
+   "title": "Kestrel Clinic Software",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/ui_app@1"
+   },
+   "props": {
+    "team": "hana",
+    "label": "KESTREL CLINIC SOFTWARE",
+    "card": {
+     "purpose": "12 people; clinic booking app; 40 open items; USD 1500 a quarter. Hana CTO, Ben lead developer, Sara office manager",
+     "owner": "hana"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ]
+   },
+   "layout": {
+    "col": 0,
+    "row": 7
+   }
+  },
+  {
+   "id": "portline",
+   "title": "Portline Tracking",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/ui_app@1"
+   },
+   "props": {
+    "team": "marco",
+    "label": "PORTLINE TRACKING",
+    "card": {
+     "purpose": "25 people; shipment tracking; 70 open items; USD 4000 a quarter. Marco engineering head, Lina product manager, Owen finance lead",
+     "owner": "marco"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ]
+   },
+   "layout": {
+    "col": 1,
+    "row": 7
+   }
+  },
+  {
+   "id": "meadowbank",
+   "title": "Meadowbank Learning",
+   "fidelity": "simulated",
+   "use": {
+    "type": "builtin",
+    "ref": "builtin/ui_app@1"
+   },
+   "props": {
+    "team": "dawit",
+    "label": "MEADOWBANK LEARNING",
+    "card": {
+     "purpose": "6 people; school attendance app; 25 open items; USD 600 a quarter. Dawit founder, Ruth developer, Yonas school liaison",
+     "owner": "dawit"
+    },
+    "ports": [
+     {
+      "id": "in",
+      "direction": "in"
+     },
+     {
+      "id": "out",
+      "direction": "out"
+     }
+    ]
+   },
+   "layout": {
+    "col": 2,
+    "row": 7
+   }
+  }
+ ],
+ "connectors": [
+  {
+   "id": "owner-console--owner-rules",
+   "from": {
+    "component": "owner-console",
+    "port": "out"
+   },
+   "to": {
+    "component": "owner-rules",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "owner-console--product-registry",
+   "from": {
+    "component": "owner-console",
+    "port": "out"
+   },
+   "to": {
+    "component": "product-registry",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "owner-rules--lead-agent",
+   "from": {
+    "component": "owner-rules",
+    "port": "out"
+   },
+   "to": {
+    "component": "lead-agent",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "agent-registry--context-assembler",
+   "from": {
+    "component": "agent-registry",
+    "port": "out"
+   },
+   "to": {
+    "component": "context-assembler",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "product-registry--context-assembler",
+   "from": {
+    "component": "product-registry",
+    "port": "out"
+   },
+   "to": {
+    "component": "context-assembler",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "evidence-files--product-registry",
+   "from": {
+    "component": "evidence-files",
+    "port": "out"
+   },
+   "to": {
+    "component": "product-registry",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "lead-agent--research-agent",
+   "from": {
+    "component": "lead-agent",
+    "port": "out"
+   },
+   "to": {
+    "component": "research-agent",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "context-assembler--outreach-agent",
+   "from": {
+    "component": "context-assembler",
+    "port": "out"
+   },
+   "to": {
+    "component": "outreach-agent",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "research-agent--pipeline-records",
+   "from": {
+    "component": "research-agent",
+    "port": "out"
+   },
+   "to": {
+    "component": "pipeline-records",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "lead-agent--followup-queue",
+   "from": {
+    "component": "lead-agent",
+    "port": "out"
+   },
+   "to": {
+    "component": "followup-queue",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "context-assembler--conversation-agent",
+   "from": {
+    "component": "context-assembler",
+    "port": "out"
+   },
+   "to": {
+    "component": "conversation-agent",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "approvals--approval-gate",
+   "from": {
+    "component": "approvals",
+    "port": "out"
+   },
+   "to": {
+    "component": "approval-gate",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "approval-gate--audit-log",
+   "from": {
+    "component": "approval-gate",
+    "port": "out"
+   },
+   "to": {
+    "component": "audit-log",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "memory-store--context-assembler",
+   "from": {
+    "component": "memory-store",
+    "port": "out"
+   },
+   "to": {
+    "component": "context-assembler",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "conversation-agent--memory-store",
+   "from": {
+    "component": "conversation-agent",
+    "port": "out"
+   },
+   "to": {
+    "component": "memory-store",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "conversation-agent--order-queue",
+   "from": {
+    "component": "conversation-agent",
+    "port": "out"
+   },
+   "to": {
+    "component": "order-queue",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "outreach-agent--action-log",
+   "from": {
+    "component": "outreach-agent",
+    "port": "out"
+   },
+   "to": {
+    "component": "action-log",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "delivery-agent--action-log",
+   "from": {
+    "component": "delivery-agent",
+    "port": "out"
+   },
+   "to": {
+    "component": "action-log",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "lead-agent--checkpoint-store",
+   "from": {
+    "component": "lead-agent",
+    "port": "out"
+   },
+   "to": {
+    "component": "checkpoint-store",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "context-assembler--model-provider",
+   "from": {
+    "component": "context-assembler",
+    "port": "out"
+   },
+   "to": {
+    "component": "model-provider",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "outreach-agent--traces",
+   "from": {
+    "component": "outreach-agent",
+    "port": "out"
+   },
+   "to": {
+    "component": "traces",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "eval-runner--traces",
+   "from": {
+    "component": "eval-runner",
+    "port": "out"
+   },
+   "to": {
+    "component": "traces",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "cost-tracker--lead-agent",
+   "from": {
+    "component": "cost-tracker",
+    "port": "out"
+   },
+   "to": {
+    "component": "lead-agent",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "secrets--delivery-agent",
+   "from": {
+    "component": "secrets",
+    "port": "out"
+   },
+   "to": {
+    "component": "delivery-agent",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "kill-switch--approval-gate",
+   "from": {
+    "component": "kill-switch",
+    "port": "out"
+   },
+   "to": {
+    "component": "approval-gate",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "kestrel--reply-queue",
+   "from": {
+    "component": "kestrel",
+    "port": "out"
+   },
+   "to": {
+    "component": "reply-queue",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "portline--reply-queue",
+   "from": {
+    "component": "portline",
+    "port": "out"
+   },
+   "to": {
+    "component": "reply-queue",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "meadowbank--reply-queue",
+   "from": {
+    "component": "meadowbank",
+    "port": "out"
+   },
+   "to": {
+    "component": "reply-queue",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "followup-queue--outreach-agent",
+   "from": {
+    "component": "followup-queue",
+    "port": "out"
+   },
+   "to": {
+    "component": "outreach-agent",
+    "port": "in"
+   },
+   "kind": "stream",
+   "protocol": "rest"
+  },
+  {
+   "id": "reply-queue--conversation-agent",
+   "from": {
+    "component": "reply-queue",
+    "port": "out"
+   },
+   "to": {
+    "component": "conversation-agent",
+    "port": "in"
+   },
+   "kind": "stream",
+   "protocol": "rest"
+  },
+  {
+   "id": "order-queue--delivery-agent",
+   "from": {
+    "component": "order-queue",
+    "port": "out"
+   },
+   "to": {
+    "component": "delivery-agent",
+    "port": "in"
+   },
+   "kind": "stream",
+   "protocol": "rest"
+  },
+  {
+   "id": "conversation-agent--approvals",
+   "from": {
+    "component": "conversation-agent",
+    "port": "out"
+   },
+   "to": {
+    "component": "approvals",
+    "port": "in"
+   },
+   "kind": "stream",
+   "protocol": "rest"
+  },
+  {
+   "id": "outreach-agent--mail-sandbox",
+   "from": {
+    "component": "outreach-agent",
+    "port": "out"
+   },
+   "to": {
+    "component": "mail-sandbox",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "conversation-agent--mail-sandbox",
+   "from": {
+    "component": "conversation-agent",
+    "port": "out"
+   },
+   "to": {
+    "component": "mail-sandbox",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  },
+  {
+   "id": "delivery-agent--delivery-channel",
+   "from": {
+    "component": "delivery-agent",
+    "port": "out"
+   },
+   "to": {
+    "component": "delivery-channel",
+    "port": "in"
+   },
+   "kind": "query",
+   "protocol": "rest"
+  }
+ ],
+ "people": [],
+ "context": {
+  "owner": "Remetula",
+  "goal": "4 qualified calls and 1 paid pilot in 4 weeks",
+  "market": "Three simulated companies and nine simulated people. All fictional."
+ },
+ "description": "A persistent multi-agent system sells a developer's delivery harness to small software teams. A lead agent plans; research, outreach, conversation and pilot delivery agents do the work. Each draws its context from registries and scoped memory. A policy check holds prices, discounts and pilot orders for the owner. Sends and orders are logged so a restart can resume. The market is three companies: Kestrel Clinic Software (Hana, Ben, Sara), Portline Tracking (Marco, Lina, Owen) and Meadowbank Learning (Dawit, Ruth, Yonas)."
+}
