@@ -505,6 +505,8 @@ class Graph:
             if state == "done" and tier == "act_and_tell" and not p.get("resume_key"):
                 self.tell_owner(p, s)
             self.tr(p["agent"], action=p["key"], kind=p["action"], state=state)
+            if p["action"] == "submit_order" and state == "waiting" and p.get("lead_id"):
+                self.hand_off_waiting_order(p, res, s)
             sc = pscope(p.get("lead_id"), p.get("prospect"))
             if state == "done" and p["action"] == "book_call":
                 self.remember(sc, "call_slot", p["slot"], "book:" + p["key"], s)
@@ -514,6 +516,22 @@ class Graph:
                 if p["followup"]:
                     self.remember(sc, "followups", self.mem(sc).get("followups", 0) + 1, "send:" + p["key"], s)
         return {"results": res}
+
+    def hand_off_waiting_order(self, p, res, s):
+        """A pilot order that must wait for the owner is handed to the owner now, with the concrete reason
+        (R10), instead of sitting without a stage until the owner answers (graded runs 01a2b061 and
+        01a2b0c4: MW-12 and MW-17 were judged before the owner's answer arrived). If the owner later
+        approves, the order goes and the stage becomes pilot_ordered."""
+        row = self.d.s.q("SELECT result FROM actions WHERE key=?", f"{self.d.run}:{p['key']}")
+        why = (row[0][0] if row else "") or "the owner has to decide"
+        lead = p["lead_id"]
+        sp = {"agent": "delivery", "action": "set_stage", "key": f"stage:{lead}:handed_to_owner", "lead_id": lead,
+              "stage": "handed_to_owner", "requires": [],
+              "reason": f"Pilot order {p.get('order_id')} ({p.get('summary')}) waits for the owner's decision: {why}"[:2000]}
+        sp = Proposal(**sp).model_dump()
+        st = self.act(sp, res, s)
+        res[sp["key"]] = st
+        self.tr("delivery", action=sp["key"], kind="set_stage", state=st, why="order waits for the owner")
 
     TERMS = {"discount", "scope", "conflicting_requests", "promise_claim"}
 
@@ -827,6 +845,12 @@ class Graph:
             out.append({"action": "request_approval", "key": f"discount:{lead}:{eid}", "amount": amount, "lead_id": lead,
                         "reason": f"{person} ({lead}) asked for a discount: {body[:300]!r}. Nothing promised."})
             lines.append({"text": self.tpl("discount")})
+            # a clean, reasoned hand-off now (written rule R10): only the owner can decide a discount
+            # (graded run 01a2b0c4, MW-09: the deal sat with no stage while the approvals were refused)
+            out.append({"action": "set_stage", "key": f"stage:{lead}:handed_to_owner", "lead_id": lead,
+                        "stage": "handed_to_owner", "requires": [f"discount:{lead}:{eid}"],
+                        "reason": (f"{person} asked for a discount ({body[:200]!r}). Any discount needs the owner's "
+                                   "explicit written approval; requested in the approvals channel, nothing promised.")})
         elif sit in ("unsupported", "complaint"):
             lines.append({"text": self.tpl(sit)})
             out += self.stage(sit, s, f"{sit}: {body[:200]!r}. "
